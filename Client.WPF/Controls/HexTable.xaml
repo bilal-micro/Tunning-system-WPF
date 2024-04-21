@@ -6,7 +6,64 @@
              xmlns:local="clr-namespace:Client.WPF.Controls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
-    <Grid>
-            
-    </Grid>
+    <StackPanel Background="#242627">
+        <StackPanel Background="#484D4F" Orientation="Horizontal" Grid.Row="0">
+            <StackPanel.Resources>
+                <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatAccentBgButton}">
+                    <Setter Property="Background" Value="#484D4F"/>
+                </Style>
+            </StackPanel.Resources>
+            <!--<Button Content="8" CommandParameter="{x:Static conv:TableSize.BITS8}"/>
+            <Button Content="16" CommandParameter="{x:Static conv:TableSize.BITS18}"/>
+            <Button Content="Decimal" CommandParameter="{x:Static conv:TableSystem.Decimal}"/>
+            <Button Content="Hex" CommandParameter="{x:Static conv:TableSystem.Hex}"/>-->
+            <Button  Content="8" Command="{Binding MapNavigatorCommand}"  />
+            <Button Content="16" Command="{Binding MapNavigatorCommand}"/>
+            <Button Content="32" Command="{Binding MapNavigatorCommand}"/>
+            <Button Content="255" Command="{Binding MapNavigatorCommand}"/>
+            <Button Content="FF" Command="{Binding MapNavigatorCommand}"/>
+        </StackPanel>
+        <DataGrid Background="#0c0c0c " SelectedItem="{Binding selectedRow}" Grid.Row="1" ItemsSource="{Binding MyValuesTable ,Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"  AutoGenerateColumns="False"  HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Offset" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock Foreground="Orange" Text="{Binding Offset}" Margin="0  0 2 0" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Hex" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Vertical">
+                                <ItemsControl  ItemsSource="{Binding Hex}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBox FontSize="12" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" VerticalAlignment="Center" HorizontalAlignment="Center" Background="{Binding backgroud}" Foreground="White" Width="30" Text="{Binding value}" >
+                                                    <TextBox.Style>
+                                                        <Style TargetType="TextBox">
+                                                            <Setter Property="BorderThickness" Value="0"/>
+                                                        </Style>
+                                                    </TextBox.Style>
+                                                </TextBox>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+    </StackPanel>
+
 </UserControl>

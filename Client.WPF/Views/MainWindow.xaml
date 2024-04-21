@@ -17,10 +17,11 @@
         <Grid Grid.Row="0" Background="#484D4F">
             <controls:NavigationBar  DataContext="{Binding Navigator}" VerticalAlignment="Top"/>
         </Grid>
-        <Grid Grid.Row="1" Background="#B4BEC2">
+        <Grid Grid.Row="1" Background="#242627">
             <ContentControl Grid.Row="1" Content="{Binding Navigator.CurrentViewModel}">
-
             </ContentControl>
+            <Image Source="../assets/logo.png" Width="200"/>
+
         </Grid>
 
             
