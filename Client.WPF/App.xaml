@@ -15,26 +15,14 @@
             </ResourceDictionary.MergedDictionaries>
             <viewModel:MainWindowViewModel x:Key="main" />
 
-            <DataTemplate DataType="{x:Type viewModel:HexViewModel}">
-                <page:HexView/>
-            </DataTemplate>
             <DataTemplate DataType="{x:Type viewModel:DTCViewModel}">
                 <page:DTC/>
             </DataTemplate>
             <DataTemplate DataType="{x:Type viewModel:LoginViewModel}">
                 <page:LogIN/>
             </DataTemplate>
-            <DataTemplate DataType="{x:Type viewModel:MapViewModel}">
-                <page:Map/>
-            </DataTemplate>
-            <DataTemplate DataType="{x:Type viewModel:NewViewModel}">
-                <page:New/>
-            </DataTemplate>
             <DataTemplate DataType="{x:Type viewModel:solutionsViewModel}">
                 <page:Solutions/>
-            </DataTemplate>
-            <DataTemplate DataType="{x:Type viewModel:PlotViewModel}">
-                <page:Plots/>
             </DataTemplate>
             <Style TargetType="UserControl">
                 <Setter Property="Background" Value="#FEFBF6"/>

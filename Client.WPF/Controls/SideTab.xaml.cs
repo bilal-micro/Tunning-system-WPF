@@ -13,14 +13,14 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace Client.WPF.Views
+namespace Client.WPF.Controls
 {
     /// <summary>
-    /// Interaction logic for HexView.xaml
+    /// Interaction logic for SideTab.xaml
     /// </summary>
-    public partial class HexView : UserControl
+    public partial class SideTab : UserControl
     {
-        public HexView()
+        public SideTab()
         {
             InitializeComponent();
         }

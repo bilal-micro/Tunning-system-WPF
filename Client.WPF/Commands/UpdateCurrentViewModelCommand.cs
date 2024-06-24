@@ -30,20 +30,8 @@ namespace Client.WPF.Commands
                 ViewType viewType = (ViewType)parameter;
                 switch (viewType)
                 {
-                    case ViewType.New:
-                        _navigator._CurrentViewModel = NewViewModel.GetInstance();
-                        break;
-                    case ViewType.HEXView:
-                        _navigator._CurrentViewModel =  HexViewModel.GetInstance();
-                        break;
-                    case ViewType.Plot:
-                        _navigator._CurrentViewModel =  PlotViewModel.GetInstance();
-                        break;
                     case ViewType.Solution:
                         _navigator._CurrentViewModel =  solutionsViewModel.GetInstance();
-                        break;
-                    case ViewType.Map:
-                        _navigator._CurrentViewModel =  MapViewModel.GetInstance();
                         break;
                     case ViewType.DTC:
                         _navigator._CurrentViewModel =  DTCViewModel.GetInstance();

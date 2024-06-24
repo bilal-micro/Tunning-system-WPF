@@ -7,24 +7,17 @@
         DataContext="{StaticResource main}"
         xmlns:controls ="clr-namespace:Client.WPF.Controls"
         mc:Ignorable="d"
-        Title="MainWindow" Height="650" Width="800">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="130"/>
-            <RowDefinition/>
+        Title="MainWindow" Height="650" Width="1367">
+    <Grid Background="#0C0C34">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width=".3*"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" BorderBrush="Black" BorderThickness="2" Margin="7">
+            <controls:SideTab Margin="10"/>
+        </Border>
 
-        </Grid.RowDefinitions>
-        <Grid Grid.Row="0" Background="#484D4F">
-            <controls:NavigationBar  DataContext="{Binding Navigator}" VerticalAlignment="Top"/>
-        </Grid>
-        <Grid Grid.Row="1" Background="#242627">
-            <ContentControl Grid.Row="1" Content="{Binding Navigator.CurrentViewModel}">
-            </ContentControl>
-            <Image Source="../assets/logo.png" Width="200"/>
 
-        </Grid>
-
-            
     </Grid>
 
 </Window>

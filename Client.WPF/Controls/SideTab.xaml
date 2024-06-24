@@ -1,0 +1,60 @@
+﻿<UserControl x:Class="Client.WPF.Controls.SideTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:Client.WPF.Controls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="160"/>
+            <RowDefinition/>
+            <RowDefinition/>
+            <RowDefinition/>
+            <RowDefinition Height="140"/>
+            <RowDefinition/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <Image Source="../assets/logo.jpg" Grid.Row="0"/>
+        <Grid Grid.Row="1" VerticalAlignment="Top" Background="#0C0C28" Margin="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width=".3*"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Foreground="White" BorderBrush="#0C0C28" BorderThickness="2"/>
+            <Button Grid.Column="1" Foreground="White" Content="O" Width="60"/>
+        </Grid>
+        <Grid Grid.Row="2" VerticalAlignment="Top" Background="#0C0C28" Margin="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width=".3*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border BorderBrush="Black" BorderThickness="2">
+                <TextBlock Text="Brand" Foreground="White"/>
+            </Border>
+            <ComboBox Grid.Column="1" Foreground="White">
+            </ComboBox>
+        </Grid>
+        <Grid Grid.Row="3" VerticalAlignment="Top" Background="#0C0C28" Margin="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width=".3*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border BorderBrush="Black" BorderThickness="2">
+                <TextBlock Text="Model" Foreground="White"/>
+            </Border>
+            <ComboBox Grid.Column="1"/>
+        </Grid>
+        <Grid Grid.Row="4">
+            <ListView>
+                <ListViewItem>Hardware : 125545454554</ListViewItem>
+                <ListViewItem>Software : 125545454554</ListViewItem>
+            </ListView>
+        </Grid>
+        <StackPanel Grid.Row="10">
+            <TextBlock Text="MAP PACK PLS" Foreground="White" FontSize="15"/>
+            <TextBlock Text="ORIGINAUN" Foreground="White" FontSize="12"/>
+        </StackPanel>
+    </Grid>
+</UserControl>
