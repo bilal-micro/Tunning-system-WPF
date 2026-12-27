@@ -52,7 +52,7 @@
                 <ListViewItem>Software : 125545454554</ListViewItem>
             </ListView>
         </Grid>
-        <StackPanel Grid.Row="10">
+        <StackPanel Grid.Row="6">
             <TextBlock Text="MAP PACK PLS" Foreground="White" FontSize="15"/>
             <TextBlock Text="ORIGINAUN" Foreground="White" FontSize="12"/>
         </StackPanel>

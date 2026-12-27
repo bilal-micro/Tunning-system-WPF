@@ -14,6 +14,8 @@ namespace Client.WPF.state.Navigator
         Map,
         DTC,
         Login,
+        Website,
+        View3D,
     }
 
     internal class Navigator : ObservableObject, INavigator

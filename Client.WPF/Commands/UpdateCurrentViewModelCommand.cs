@@ -48,6 +48,8 @@ namespace Client.WPF.Commands
                 case ViewType.HEXView:
                 case ViewType.Plot:
                 case ViewType.Map:
+                case ViewType.Website:
+                case ViewType.View3D:
                     _navigator.CurrentViewModel = null;
                     break;
             }

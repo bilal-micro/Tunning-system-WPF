@@ -17,7 +17,36 @@
             <controls:SideTab Margin="10"/>
         </Border>
 
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="130"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
+            <Grid Grid.Row="0" Background="#484D4F">
+                <controls:NavigationBar DataContext="{Binding Navigator}" VerticalAlignment="Top"/>
+            </Grid>
+
+            <Grid Grid.Row="1" Background="#242627">
+                <ContentControl Content="{Binding Navigator.CurrentViewModel}"/>
+                <Image Source="../assets/logo.png"
+                       Width="200"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False">
+                    <Image.Style>
+                        <Style TargetType="Image">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Navigator.CurrentViewModel}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Image.Style>
+                </Image>
+            </Grid>
+        </Grid>
     </Grid>
 
 </Window>

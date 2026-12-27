@@ -1,28 +1,51 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows;
+using System.Globalization;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Client.WPF.Controls
 {
-    /// <summary>
-    /// Interaction logic for DTCTable.xaml
-    /// </summary>
     public partial class DTCTable : UserControl
     {
         public DTCTable()
         {
             InitializeComponent();
+        }
+    }
+
+    public sealed class OffsetHexConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is long)
+            {
+                var offset = (long)value;
+                return "0x" + offset.ToString("X", CultureInfo.InvariantCulture);
+            }
+            return "—";
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return Binding.DoNothing;
+        }
+    }
+
+    public sealed class RawBytesHexConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            var bytes = value as byte[];
+            if (bytes == null || bytes.Length == 0)
+            {
+                return "—";
+            }
+            return BitConverter.ToString(bytes).Replace("-", " ");
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            return Binding.DoNothing;
         }
     }
 }

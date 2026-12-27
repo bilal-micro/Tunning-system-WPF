@@ -8,85 +8,95 @@
              xmlns:Navi ="clr-namespace:Client.WPF.state.Navigator"
              d:DesignHeight="450" d:DesignWidth="1200">
     <Grid>
-        <Border  BorderThickness="0">
-            <StackPanel Orientation="Horizontal" Background="#484D4F">
-                <StackPanel.Resources>
-                    <Style TargetType="TextBlock">
-                        <Setter Property="Foreground" Value="White"/>
-                        <Setter Property="FontSize" Value="14" />
-                        <Setter Property="HorizontalAlignment" Value="Center"/>
-                        <Setter Property="VerticalAlignment" Value="Center"/>
-                    </Style>
-                    <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatAccentBgButton}">
-                        <Setter Property="Width" Value="90" />
-                        <Setter Property="Height" Value="95" />
-                        <Setter Property="Background" Value="#484D4F"/>
-                        <Setter Property="BorderThickness" Value="0"/>
+        <Border Background="#484D4F" BorderThickness="0">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" Background="#484D4F">
+                    <StackPanel.Resources>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontSize" Value="14" />
+                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                            <Setter Property="VerticalAlignment" Value="Center"/>
+                        </Style>
+                        <Style TargetType="Image">
+                            <Setter Property="Width" Value="38"/>
+                            <Setter Property="Height" Value="38"/>
+                            <Setter Property="Stretch" Value="Uniform"/>
+                            <Setter Property="HorizontalAlignment" Value="Center"/>
+                            <Setter Property="Margin" Value="0,0,0,4"/>
+                        </Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatAccentBgButton}">
+                            <Setter Property="Width" Value="90" />
+                            <Setter Property="Height" Value="95" />
+                            <Setter Property="Padding" Value="6,4"/>
+                            <Setter Property="Background" Value="#484D4F"/>
+                            <Setter Property="BorderThickness" Value="0"/>
 
-                    </Style>
-                </StackPanel.Resources>
-                <StackPanel  Orientation="Horizontal" Height="150" Margin="10 0 80 0" Background="#484D4F">
-                    <Image Source="../assets/logo.png" />
-                    <TextBlock Text="File Express" FontSize="35"/>
+                        </Style>
+                    </StackPanel.Resources>
+                    <StackPanel Orientation="Horizontal" Height="110" VerticalAlignment="Center" Margin="10,0,20,0" Background="#484D4F">
+                        <Image Source="../assets/logo.png" Width="76" Height="76" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="File Express" FontSize="26" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.New}" BorderBrush="#ECB159">
+                        <Button.Content>
+                            <StackPanel>
+                                <Image Source="../assets/new.png"/>
+                                <TextBlock Text="New"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+                    <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.HEXView}" BorderBrush="White">
+                        <Button.Content>
+                            <StackPanel>
+                                <Image Source="../assets/hex-view.png"/>
+                                <TextBlock Text="Hex View"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+                    <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.DTC}" BorderBrush="#ECB159">
+                        <Button.Content>
+                            <StackPanel>
+                                <Image Source="../assets/dtc.png"/>
+                                <TextBlock Text="DTC"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+                    <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.Solution}" BorderBrush="#ECB159">
+                        <Button.Content>
+                            <StackPanel>
+                                <Image Source="../assets/setting.png"/>
+                                <TextBlock Text="Solutions"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+                    <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.Plot}" BorderBrush="#ECB159">
+                        <Button.Content>
+                            <StackPanel>
+                                <Image Source="../assets/map-view.png"/>
+                                <TextBlock Text="2D View"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+                    <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.Website}" BorderBrush="#ECB159">
+                        <Button.Content>
+                            <StackPanel>
+                                <Image Source="../assets/website.png"/>
+                                <TextBlock Text="Website"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+                    <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.View3D}" BorderBrush="#ECB159">
+                        <Button.Content>
+                            <StackPanel>
+                                <Image Source="../assets/3d-view.png"/>
+                                <TextBlock Text="3D View"/>
+                            </StackPanel>
+                        </Button.Content>
+                    </Button>
+
                 </StackPanel>
-                <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.New}" BorderBrush="#ECB159"   Grid.Column="0">
-                    <Button.Content>
-                        <StackPanel>
-                            <Image Source="../assets/new.png"/>
-                            <TextBlock Text="New"/>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.HEXView}" BorderBrush="White"  Grid.Column="1">
-                    <Button.Content>
-                        <StackPanel>
-                            <Image Source="../assets/hex-view.png"/>
-                            <TextBlock Text="Hex View"/>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.DTC}" BorderBrush="#ECB159"  Grid.Column="2">
-                    <Button.Content>
-                        <StackPanel>
-                            <Image Source="../assets/dtc.png"/>
-                            <TextBlock Text="DTC"/>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.Solution}" BorderBrush="#ECB159"   Grid.Column="3">
-                    <Button.Content>
-                        <StackPanel>
-                            <Image Source="../assets/setting.png"/>
-                            <TextBlock Text="Solutions"/>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.Plot}" BorderBrush="#ECB159"   Grid.Column="4">
-                    <Button.Content>
-                        <StackPanel>
-                            <Image Source="../assets/map-view.png"/>
-                            <TextBlock Text="2D View"/>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.Plot}" BorderBrush="#ECB159"  Grid.Column="4">
-                    <Button.Content>
-                        <StackPanel>
-                            <Image Source="../assets/website.png"/>
-                            <TextBlock Text="Website"/>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
-                <Button Command="{Binding UpadteCurrentViwModelCommand}" CommandParameter="{x:Static Navi:ViewType.New}" BorderBrush="#ECB159"   Grid.Column="0">
-                    <Button.Content>
-                        <StackPanel>
-                            <Image Source="../assets/3d-view.png"/>
-                            <TextBlock Text="3D View"/>
-                        </StackPanel>
-                    </Button.Content>
-                </Button>
-
-            </StackPanel>
+            </ScrollViewer>
         </Border>
 
     </Grid>
