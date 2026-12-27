@@ -1,0 +1,36 @@
+{
+  "title": "Tunning-system-WPF — File Express",
+  "tagline": "A layered MVVM WPF desktop prototype for automotive ECU calibration workflows.",
+  "githubDescription": "MVVM WPF desktop prototype for ECU tuning workflows: command navigation, singleton ViewModels, MaterialDesign dark shell, layered solution scaffold.",
+  "githubTopics": [
+    "wpf",
+    "csharp",
+    "dotnet",
+    "mvvm",
+    "material-design",
+    "automotive",
+    "ecu-tuning",
+    "desktop-app",
+    "architecture-prototype"
+  ],
+  "problem": "ECU calibration tools mix binary/map inspection, DTC diagnostics, tuning solutions, and account/API access. Keeping all of that in one WPF code-behind project makes iteration slow and couples UI to future backend concerns.",
+  "solution": "A five-project Visual Studio solution that isolates the .NET Framework 4.8 WPF shell (Client.WPF) from planned net6.0 Domain, API, DTC, and Solutions libraries, with an MVVM navigation kernel: Navigator state, a command mapping ViewType enum values to lazy singleton ViewModels, DataTemplate-based view resolution, and dual-channel global exception handling.",
+  "architectureHighlights": [
+    "Command-driven MVVM navigation via NavigationBar -> UpadteCurrentViewModelCommand -> Navigator._CurrentViewModel",
+    "Lazy singleton ViewModels (DTCViewModel, LoginViewModel, solutionsViewModel) with GetInstance() caching",
+    "DataTemplate-based ViewModel-to-View resolution declared in App.xaml",
+    "Dual global exception hooks (DispatcherUnhandledException + AppDomain.UnhandledException) funneling into HandleException",
+    "MaterialDesignThemes 4.9.0 dark theme and implicit control styles at application scope",
+    "Clearly bounded 5-project solution split with scaffolded net6.0 libraries not yet referenced by the WPF shell"
+  ],
+  "techStack": [
+    "C#",
+    "WPF (XAML)",
+    ".NET Framework 4.8",
+    ".NET 6.0 (scaffolded libraries)",
+    "MaterialDesignThemes 4.9.0",
+    "MaterialDesignColors 2.1.4",
+    "Microsoft.Xaml.Behaviors.Wpf 1.1.39",
+    "Visual Studio 2022 / MSBuild"
+  ]
+}

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>File Express — MVVM Flow Simulator</title>
+<style>
+  :root {
+    --bg: #07071f;
+    --panel: #0e0e2e;
+    --panel-2: #14143f;
+    --border: #26265e;
+    --text: #e8e8ff;
+    --muted: #9a9ac8;
+    --accent: #ecb159;
+    --blue: #4dabf7;
+    --green: #51cf66;
+    --purple: #b197fc;
+    --red: #ff6b6b;
+    --orange: #ffa94d;
+    --gray: #868e96;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 600px at 15% -10%, #1b1b5a 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+  .app { max-width: 1280px; margin: 0 auto; padding: 28px 20px 48px; }
+  header.top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; justify-content: space-between; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-mark {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: linear-gradient(135deg, #ecb159, #b06a10);
+    display: grid; place-items: center; font-weight: 800; color: #1c1200; font-size: 22px;
+    box-shadow: 0 8px 24px rgba(236, 177, 89, .28);
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; max-width: 640px; line-height: 1.45; }
+  .status-pill {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
+    color: var(--accent); border: 1px solid rgba(236,177,89,.45); background: rgba(236,177,89,.08);
+    border-radius: 999px; padding: 6px 12px; white-space: nowrap;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; margin-bottom: 16px;
+  }
+  .scenario-btn, .ctrl-btn {
+    font-family: var(--sans); font-size: 13px; cursor: pointer; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 9px 13px; transition: all .15s ease;
+  }
+  .scenario-btn:hover, .ctrl-btn:hover { border-color: #4c4c9e; transform: translateY(-1px); }
+  .scenario-btn.active { border-color: var(--accent); background: rgba(236,177,89,.14); color: #ffd899; }
+  .ctrl-btn.primary { background: rgba(81,207,102,.14); border-color: rgba(81,207,102,.5); color: #a9f0b6; }
+  .ctrl-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .spacer { flex: 1 1 auto; }
+  .step-counter { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+  @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+  .stage-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px; overflow: hidden;
+  }
+  .stage-scroll { overflow-x: auto; }
+  .stage {
+    position: relative; width: 1100px; height: 640px; transform-origin: top left;
+  }
+  svg.edges { position: absolute; inset: 0; width: 1100px; height: 640px; pointer-events: none; }
+  svg.edges path.edge { fill: none; stroke: #34346f; stroke-width: 2; }
+  svg.edges path.edge.active { stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 6px rgba(236,177,89,.55)); }
+  svg.edges path.edge.warn { stroke: var(--orange); stroke-width: 3; }
+  svg.edges path.edge.err { stroke: var(--red); stroke-width: 3; }
+  svg.edges text.edge-label {
+    font-family: var(--mono); font-size: 10.5px; fill: #8f8fc4;
+  }
+  svg.edges circle.packet { fill: var(--accent); filter: drop-shadow(0 0 5px rgba(236,177,89,.9)); }
+
+  .node {
+    position: absolute; border-radius: 12px; padding: 10px 12px;
+    border: 1.5px solid #3a3a7a; background: linear-gradient(180deg, #161644, #10103a);
+    transition: border-color .2s ease, box-shadow .2s ease, opacity .2s ease, transform .2s ease;
+    display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .node .n-title { font-size: 13px; font-weight: 700; line-height: 1.2; }
+  .node .n-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); line-height: 1.3; word-break: break-word; }
+  .node .n-badge {
+    position: absolute; top: -9px; right: 8px; font-family: var(--mono); font-size: 9px;
+    padding: 2px 7px; border-radius: 999px; background: #1d1d4f; border: 1px solid #3a3a7a; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .4px;
+  }
+  .node[data-kind="ui"] { border-color: rgba(77,171,247,.55); }
+  .node[data-kind="core"] { border-color: rgba(177,151,252,.55); }
+  .node[data-kind="data"] { border-color: rgba(255,169,77,.55); }
+  .node[data-kind="infra"] { border-color: rgba(134,142,150,.6); }
+  .node[data-kind="decision"] {
+    border-color: rgba(255,107,107,.6);
+    background: linear-gradient(180deg, #2a1230, #1d0d24);
+    border-radius: 16px;
+  }
+  .node.active { transform: translateY(-2px); box-shadow: 0 0 0 2px rgba(236,177,89,.75), 0 10px 28px rgba(0,0,0,.45); border-color: var(--accent) !important; }
+  .node.success { box-shadow: 0 0 0 2px rgba(81,207,102,.6), 0 8px 22px rgba(0,0,0,.35); border-color: var(--green) !important; }
+  .node.warn { box-shadow: 0 0 0 2px rgba(255,169,77,.65), 0 8px 22px rgba(0,0,0,.35); border-color: var(--orange) !important; }
+  .node.error { box-shadow: 0 0 0 2px rgba(255,107,107,.65), 0 8px 22px rgba(0,0,0,.35); border-color: var(--red) !important; }
+
+  .node .n-badge[data-state="processing"] { background: rgba(236,177,89,.18); border-color: var(--accent); color: #ffd899; }
+  .node .n-badge[data-state="success"] { background: rgba(81,207,102,.16); border-color: var(--green); color: #a9f0b6; }
+  .node .n-badge[data-state="warning"] { background: rgba(255,169,77,.16); border-color: var(--orange); color: #ffd0a0; }
+  .node .n-badge[data-state="error"] { background: rgba(255,107,107,.16); border-color: var(--red); color: #ffb3b3; }
+
+  .stub-group {
+    position: absolute; left: 30px; top: 520px; width: 1040px; height: 96px;
+    border: 1.5px dashed #4a4a86; border-radius: 14px; background: rgba(20,20,60,.35);
+    padding: 8px 12px;
+  }
+  .stub-group .stub-label {
+    font-size: 10px; text-transform: uppercase; letter-spacing: .8px; color: #8f8fc4;
+    font-family: var(--mono); margin-bottom: 8px; display: flex; gap: 8px; align-items: center;
+  }
+  .stub-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stub {
+    border: 1.5px dashed #55558f; border-radius: 10px; padding: 8px 10px;
+    background: rgba(15,15,45,.7); opacity: .85;
+  }
+  .stub .n-title { font-size: 12px; font-weight: 700; }
+  .stub .n-sub { font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); }
+  .current-step { font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .current-detail { font-family: var(--mono); font-size: 11px; color: #bcbcf0; margin-top: 6px; line-height: 1.45; }
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 11px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  .log-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-top: 16px; }
+  .log-card h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); }
+  .log-list { max-height: 240px; overflow-y: auto; font-family: var(--mono); font-size: 11px; line-height: 1.5; }
+  .log-entry { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgba(38,38,94,.55); }
+  .log-entry:last-child { border-bottom: 0; }
+  .log-time { color: #6f6fa8; }
+  .log-text { color: #d6d6f7; word-break: break-word; }
+  .log-entry.warn .log-text { color: #ffd0a0; }
+  .log-entry.err .log-text { color: #ffb3b3; }
+  .log-entry.ok .log-text { color: #a9f0b6; }
+  .log-empty { color: #6f6fa8; padding: 8px 0; }
+
+  .disclaimer {
+    margin-top: 16px; font-size: 11.5px; color: var(--muted); line-height: 1.5;
+    border-left: 3px solid var(--accent); padding-left: 10px;
+  }
+  .disclaimer code { font-family: var(--mono); color: #cfcfee; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="logo-mark">FE</div>
+      <div>
+        <h1>File Express — MVVM Flow Simulator</h1>
+        <div class="sub">Interactive, zero-dependency walkthrough of the real <code>Tunning-system-WPF</code> navigation kernel: <code>NavigationBar</code> → command → <code>Navigator</code> → singleton ViewModel → <code>DataTemplate</code>, plus the failure path.</div>
+      </div>
+    </div>
+    <div class="status-pill">Architecture prototype · net48 WPF</div>
+  </header>
+
+  <div class="toolbar">
+    <button class="scenario-btn active" data-scenario="standard">1 · Standard Flow (DTC)</button>
+    <button class="scenario-btn" data-scenario="burst">2 · Burst / Singleton Reuse</button>
+    <button class="scenario-btn" data-scenario="failure">3 · Failure &amp; Recovery</button>
+    <div class="spacer"></div>
+    <button class="ctrl-btn primary" id="playBtn">Play</button>
+    <button class="ctrl-btn" id="resetBtn">Reset</button>
+    <span class="step-counter" id="stepCounter">Step 0 / 0</span>
+  </div>
+
+  <div class="layout">
+    <div class="stage-card">
+      <div class="stage-scroll" id="stageScroll">
+        <div class="stage" id="stage">
+          <svg class="edges" id="edgesSvg" viewBox="0 0 1100 640" width="1100" height="640">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#55558f"></path>
+              </marker>
+              <marker id="arrowActive" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#ecb159"></path>
+              </marker>
+              <marker id="arrowWarn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#ffa94d"></path>
+              </marker>
+              <marker id="arrowErr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#ff6b6b"></path>
+              </marker>
+            </defs>
+            <g id="edgeLayer"></g>
+            <g id="packetLayer"></g>
+          </svg>
+
+          <!-- Nodes (absolute, unscaled coordinates) -->
+          <div class="node" id="n-navbar" data-kind="ui" style="left:28px; top:36px; width:206px; height:88px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">NavigationBar</div>
+            <div class="n-sub">Controls/NavigationBar.xaml<br/>Click → ViewType.DTC</div>
+          </div>
+
+          <div class="node" id="n-command" data-kind="core" style="left:290px; top:36px; width:224px; height:88px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">UpadteCurrentViewModelCommand</div>
+            <div class="n-sub">Commands/UpdateCurrentViewModelCommand.cs<br/>Execute(object parameter)</div>
+          </div>
+
+          <div class="node" id="n-decision" data-kind="decision" style="left:566px; top:28px; width:176px; height:108px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">ViewType handled?</div>
+            <div class="n-sub">Solution · DTC · Login<br/>vs New · HEXView · Plot · Map</div>
+          </div>
+
+          <div class="node" id="n-navigator" data-kind="core" style="left:802px; top:36px; width:214px; height:88px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">Navigator._CurrentViewModel</div>
+            <div class="n-sub">state/Navigator/Navigator.cs<br/>raises CurrentViewModel</div>
+          </div>
+
+          <div class="node" id="n-cache" data-kind="data" style="left:286px; top:206px; width:232px; height:104px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">Singleton ViewModel Cache</div>
+            <div class="n-sub" id="cacheSub">DTCViewModel.GetInstance()<br/>LoginViewModel · solutionsViewModel</div>
+          </div>
+
+          <div class="node" id="n-noop" data-kind="decision" style="left:558px; top:220px; width:192px; height:76px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">Silent no-op</div>
+            <div class="n-sub">no switch case → UI unchanged</div>
+          </div>
+
+          <div class="node" id="n-template" data-kind="ui" style="left:802px; top:206px; width:214px; height:88px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">App.xaml DataTemplate</div>
+            <div class="n-sub">DataType="{x:Type viewModel:DTCViewModel}"<br/>→ Views/DTC.xaml</div>
+          </div>
+
+          <div class="node" id="n-view" data-kind="ui" style="left:802px; top:368px; width:214px; height:84px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">Rendered View</div>
+            <div class="n-sub">DTC / Solutions / LogIN UserControl</div>
+          </div>
+
+          <div class="node" id="n-dispatcher" data-kind="infra" style="left:28px; top:206px; width:206px; height:96px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">Dispatcher / AppDomain Hooks</div>
+            <div class="n-sub">App.xaml.cs OnStartup<br/>UnhandledException += …</div>
+          </div>
+
+          <div class="node" id="n-handle" data-kind="core" style="left:28px; top:366px; width:206px; height:92px;">
+            <span class="n-badge" data-state="idle">Idle</span>
+            <div class="n-title">HandleException(e)</div>
+            <div class="n-sub">MessageBox.Show(<br/>"An error occurred: …")</div>
+          </div>
+
+          <div class="stub-group" id="stubGroup">
+            <div class="stub-label">Scaffolded net6.0 layer · not referenced by Client.WPF · illustrative only</div>
+            <div class="stub-row">
+              <div class="stub"><div class="n-title">Client.Domain</div><div class="n-sub">Models + ITool stub</div></div>
+              <div class="stub"><div class="n-title">Client.API</div><div class="n-sub">API service stub</div></div>
+              <div class="stub"><div class="n-title">Client.DTC</div><div class="n-sub">Tool service stub</div></div>
+              <div class="stub"><div class="n-title">Client.Solutions</div><div class="n-sub">Tool stub · namespace typo</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h2>Current Step</h2>
+        <div class="current-step" id="currentTitle">Ready</div>
+        <div class="current-detail" id="currentDetail">Select a scenario and press Play to trace the real MVVM wiring.</div>
+      </div>
+      <div class="card">
+        <h2>Legend</h2>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--blue)"></i> UI / Client</span>
+          <span><i class="dot" style="background:var(--purple)"></i> Core / Service</span>
+          <span><i class="dot" style="background:var(--orange)"></i> Data / Cache</span>
+          <span><i class="dot" style="background:var(--red)"></i> Decision / Error</span>
+          <span><i class="dot" style="background:var(--gray)"></i> Infra / Scaffold</span>
+          <span><i class="dot" style="background:var(--accent)"></i> Active edge</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Real Wiring Facts</h2>
+        <div class="current-detail" style="margin-top:0;">
+          • 5 projects in Client.sln<br/>
+          • MainWindow mounts only SideTab at HEAD<br/>
+          • NavigationBar &amp; DataTemplate host not mounted<br/>
+          • 3 of 7 ViewType values handled<br/>
+          • Singleton GetInstance() caches per VM
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="log-card">
+    <h2>Live Event Log</h2>
+    <div class="log-list" id="logList"><div class="log-empty">No events yet. Press Play.</div></div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>Honest framing:</strong> this simulator visualizes the MVVM wiring present in the repository at <code>main @ bbf46e3</code>. The <code>Client.WPF</code> shell is an active prototype; <code>Client.Domain</code>, <code>Client.API</code>, <code>Client.DTC</code>, and <code>Client.Solutions</code> are empty <code>net6.0</code> stubs with no <code>&lt;ProjectReference&gt;</code> from <code>Client.WPF</code>. No ECU parsing, persistence, HTTP, or auth logic exists yet.
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const NODE_IDS = [
+    "n-navbar", "n-command", "n-decision", "n-navigator",
+    "n-cache", "n-noop", "n-template", "n-view",
+    "n-dispatcher", "n-handle"
+  ];
+
+  const EDGES = [
+    { id: "e-click", from: "n-navbar", to: "n-command", label: "CommandParameter" },
+    { id: "e-exec", from: "n-command", to: "n-decision", label: "Execute(ViewType)" },
+    { id: "e-handled", from: "n-decision", to: "n-navigator", label: "Solution · DTC · Login" },
+    { id: "e-noop", from: "n-decision", to: "n-noop", label: "New · HEXView · Plot · Map" },
+    { id: "e-get", from: "n-command", to: "n-cache", label: "GetInstance()" },
+    { id: "e-assign", from: "n-cache", to: "n-navigator", label: "_CurrentViewModel = vm" },
+    { id: "e-notify", from: "n-navigator", to: "n-template", label: "PropertyChanged" },
+    { id: "e-render", from: "n-template", to: "n-view", label: "DataTemplate" },
+    { id: "e-hook", from: "n-dispatcher", to: "n-handle", label: "exception" }
+  ];
+
+  const SCENARIOS = {
+    standard: {
+      title: "1 · Standard Flow (DTC)",
+      steps: [
+        {
+          title: "NavigationBar click → ViewType.DTC",
+          detail: "Button Command=\"{Binding UpadteCurrentViwModelCommand}\" CommandParameter=\"{x:Static Navi:ViewType.DTC}\"",
+          active: ["n-navbar"], edges: ["e-click"], flow: ["e-click"],
+          states: { "n-navbar": "processing" },
+          log: "NavigationBar: click 'DTC' → CommandParameter = ViewType.DTC", type: "info"
+        },
+        {
+          title: "UpadteCurrentViewModelCommand.Execute(parameter)",
+          detail: "parameter is ViewType → cast → switch (viewType)",
+          active: ["n-command"], edges: ["e-exec"], flow: ["e-exec"],
+          states: { "n-command": "processing" },
+          log: "UpadteCurrentViewModelCommand.Execute: parameter is ViewType.DTC", type: "info"
+        },
+        {
+          title: "Switch matches ViewType.DTC",
+          detail: "case ViewType.DTC: _navigator._CurrentViewModel = DTCViewModel.GetInstance();",
+          active: ["n-decision"], edges: ["e-handled", "e-get"], flow: ["e-handled"],
+          states: { "n-decision": "success" },
+          log: "switch: case ViewType.DTC matched → calling DTCViewModel.GetInstance()", type: "ok"
+        },
+        {
+          title: "DTCViewModel.GetInstance() — first call allocates",
+          detail: "private static DTCViewModel currentView; if (currentView == null) currentView = new DTCViewModel(); return currentView;",
+          active: ["n-cache"], edges: ["e-get", "e-assign"], flow: ["e-assign"],
+          states: { "n-cache": "success" },
+          cache: "DTCViewModel: allocated (1 instance)<br/>LoginViewModel · solutionsViewModel: idle",
+          log: "DTCViewModel.GetInstance(): currentView == null → new DTCViewModel() allocated", type: "ok"
+        },
+        {
+          title: "Navigator._CurrentViewModel = vm",
+          detail: "setter assigns CurrentViewModel = value; then OnPropertyChanged(nameof(CurrentViewModel));",
+          active: ["n-navigator"], edges: ["e-assign", "e-notify"], flow: ["e-notify"],
+          states: { "n-navigator": "processing" },
+          log: "Navigator._CurrentViewModel setter: CurrentViewModel = DTCViewModel instance", type: "info"
+        },
+        {
+          title: "OnPropertyChanged(\"CurrentViewModel\")",
+          detail: "ObservableObject.OnPropertyChanged → PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(\"CurrentViewModel\"))",
+          active: ["n-navigator", "n-template"], edges: ["e-notify", "e-render"], flow: ["e-render"],
+          states: { "n-template": "processing" },
+          log: "ObservableObject.OnPropertyChanged(\"CurrentViewModel\") → WPF binding updates", type: "info"
+        },
+        {
+          title: "DataTemplate resolves Views/DTC.xaml",
+          detail: "App.xaml DataTemplate DataType=\"{x:Type viewModel:DTCViewModel}\" → <page:DTC/>",
+          active: ["n-template", "n-view"], edges: ["e-render"], flow: ["e-render"],
+          states: { "n-template": "success", "n-view": "success" },
+          log: "App.xaml DataTemplate resolved: DTCViewModel → Views/DTC.xaml rendered", type: "ok"
+        }
+      ]
+    },
+    burst: {
+      title: "2 · Burst / Singleton Reuse",
+      steps: [
+        {
+          title: "Click DTC → first allocation",
+          detail: "ViewType.DTC → DTCViewModel.GetInstance() → currentView == null → new DTCViewModel()",
+          active: ["n-navbar", "n-command", "n-decision", "n-cache"],
+          edges: ["e-click", "e-exec", "e-handled", "e-get"], flow: ["e-click", "e-exec"],
+          states: { "n-navbar": "processing", "n-cache": "success" },
+          cache: "DTCViewModel: allocated (1)<br/>LoginViewModel · solutionsViewModel: not yet",
+          log: "Execute(ViewType.DTC): GetInstance() allocated DTCViewModel (new)", type: "ok"
+        },
+        {
+          title: "Notify → render DTC view",
+          detail: "Navigator raises PropertyChanged(\"CurrentViewModel\"); DataTemplate selects Views/DTC.xaml",
+          active: ["n-navigator", "n-template", "n-view"],
+          edges: ["e-assign", "e-notify", "e-render"], flow: ["e-notify", "e-render"],
+          states: { "n-navigator": "processing", "n-template": "processing", "n-view": "success" },
+          cache: "DTCViewModel: allocated (1)<br/>LoginViewModel · solutionsViewModel: not yet",
+          log: "PropertyChanged #1: CurrentViewModel → DTCViewModel → rendered DTC view", type: "info"
+        },
+        {
+          title: "Rapid click Solutions → second singleton",
+          detail: "ViewType.Solution → solutionsViewModel.GetInstance() → allocates; Navigator updates again",
+          active: ["n-command", "n-decision", "n-cache"],
+          edges: ["e-exec", "e-handled", "e-get", "e-assign"], flow: ["e-exec", "e-assign"],
+          states: { "n-cache": "success" },
+          cache: "DTCViewModel: cached (1)<br/>solutionsViewModel: allocated (1)<br/>LoginViewModel: not yet",
+          log: "Execute(ViewType.Solution): solutionsViewModel.GetInstance() allocated", type: "ok"
+        },
+        {
+          title: "PropertyChanged burst #2 → Solutions view",
+          detail: "Reuses Navigator notification path; App.xaml resolves Solutions DataTemplate",
+          active: ["n-navigator", "n-template", "n-view"],
+          edges: ["e-notify", "e-render"], flow: ["e-notify", "e-render"],
+          states: { "n-template": "success", "n-view": "success" },
+          cache: "DTCViewModel: cached (1)<br/>solutionsViewModel: allocated (1)<br/>LoginViewModel: not yet",
+          log: "PropertyChanged #2: CurrentViewModel → solutionsViewModel → Solutions view", type: "info"
+        },
+        {
+          title: "Click Login → third singleton",
+          detail: "ViewType.Login → LoginViewModel.GetInstance() → allocates; Navigator updates again",
+          active: ["n-command", "n-decision", "n-cache"],
+          edges: ["e-exec", "e-handled", "e-get", "e-assign"], flow: ["e-exec", "e-assign"],
+          states: { "n-cache": "success" },
+          cache: "DTCViewModel: cached (1)<br/>solutionsViewModel: cached (1)<br/>LoginViewModel: allocated (1)",
+          log: "Execute(ViewType.Login): LoginViewModel.GetInstance() allocated", type: "ok"
+        },
+        {
+          title: "PropertyChanged burst #3 → LogIN view",
+          detail: "LoginViewModel maps to Views/LogIN.xaml via DataTemplate",
+          active: ["n-navigator", "n-template", "n-view"],
+          edges: ["e-notify", "e-render"], flow: ["e-notify", "e-render"],
+          states: { "n-template": "success", "n-view": "success" },
+          cache: "DTCViewModel: cached (1)<br/>solutionsViewModel: cached (1)<br/>LoginViewModel: allocated (1)",
+          log: "PropertyChanged #3: CurrentViewModel → LoginViewModel → LogIN view", type: "info"
+        },
+        {
+          title: "Click DTC again → cached singleton reuse",
+          detail: "DTCViewModel.GetInstance(): currentView != null → returns same instance (no allocation), view state preserved",
+          active: ["n-navbar", "n-command", "n-cache"],
+          edges: ["e-click", "e-exec", "e-get", "e-assign"], flow: ["e-get", "e-assign"],
+          states: { "n-cache": "success", "n-navigator": "success", "n-view": "success" },
+          cache: "DTCViewModel: cached ↺ reused (1)<br/>solutionsViewModel: cached (1)<br/>LoginViewModel: cached (1)",
+          log: "Execute(ViewType.DTC): GetInstance() returned cached DTCViewModel (no new allocation)", type: "ok"
+        }
+      ]
+    },
+    failure: {
+      title: "3 · Failure & Recovery",
+      steps: [
+        {
+          title: "Click 2D View → ViewType.Plot",
+          detail: "NavigationBar maps '2D View' (and 'Website') to ViewType.Plot",
+          active: ["n-navbar", "n-command"],
+          edges: ["e-click", "e-exec"], flow: ["e-click", "e-exec"],
+          states: { "n-navbar": "processing", "n-command": "processing" },
+          log: "NavigationBar: click '2D View' → CommandParameter = ViewType.Plot", type: "info"
+        },
+        {
+          title: "Unhandled ViewType → silent no-op",
+          detail: "switch has cases only for Solution, DTC, Login. Plot falls through with no default; UI does not change.",
+          active: ["n-decision", "n-noop"],
+          edges: ["e-noop"], flow: ["e-noop"],
+          states: { "n-decision": "warning", "n-noop": "warning" },
+          log: "switch: no case for ViewType.Plot (nor New/HEXView/Map) → silent no-op", type: "warn"
+        },
+        {
+          title: "Simulated exception on UI thread",
+          detail: "Example: NullReferenceException while a future SideTab binding walks an uninitialized model.",
+          active: ["n-dispatcher"],
+          edges: [], flow: [],
+          states: { "n-dispatcher": "error", "n-noop": "warning" },
+          log: "DispatcherUnhandledException raised: NullReferenceException (simulated)", type: "err"
+        },
+        {
+          title: "Current_DispatcherUnhandledException → HandleException",
+          detail: "HandleException(e.Exception) → MessageBox.Show($\"An error occurred: {exception.Message}\", \"Error\", …)",
+          active: ["n-dispatcher", "n-handle"],
+          edges: ["e-hook"], flow: ["e-hook"],
+          states: { "n-dispatcher": "error", "n-handle": "processing" },
+          log: "HandleException(exception): MessageBox.Show(\"An error occurred: …\")", type: "err"
+        },
+        {
+          title: "e.Handled = true → app recovers",
+          detail: "Dispatcher handler marks event handled; the prototype keeps running (non-UI AppDomain exceptions have no Handled flag).",
+          active: ["n-handle"],
+          edges: ["e-hook"], flow: [],
+          states: { "n-handle": "success", "n-dispatcher": "success" },
+          log: "Current_DispatcherUnhandledException: e.Handled = true → recovery; UI remains interactive", type: "ok"
+        },
+        {
+          title: "Verify state retained",
+          detail: "Navigator.CurrentViewModel stays on the last handled ViewModel; singleton cache is unchanged.",
+          active: ["n-navigator", "n-cache"],
+          edges: [], flow: [],
+          states: { "n-navigator": "success", "n-cache": "success", "n-handle": "success" },
+          log: "Recovery complete: Navigator state + singleton ViewModels intact", type: "ok"
+        }
+      ]
+    }
+  };
+
+  const stage = document.getElementById("stage");
+  const edgeLayer = document.getElementById("edgeLayer");
+  const packetLayer = document.getElementById("packetLayer");
+  const logList = document.getElementById("logList");
+  const currentTitle = document.getElementById("currentTitle");
+  const currentDetail = document.getElementById("currentDetail");
+  const cacheSub = document.getElementById("cacheSub");
+  const stepCounter = document.getElementById("stepCounter");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const scenarioBtns = Array.from(document.querySelectorAll(".scenario-btn"));
+  const stageScroll = document.getElementById("stageScroll");
+
+  let currentScenarioKey = "standard";
+  let stepIndex = -1;
+  let playing = false;
+  let timer = null;
+  let elapsed = 0;
+  const edgeEls = {};
+  const edgeLabels = {};
+  const nodeEls = {};
+  const badgeEls = {};
+
+  NODE_IDS.forEach(function (id) {
+    const el = document.getElementById(id);
+    nodeEls[id] = el;
+    badgeEls[id] = el.querySelector(".n-badge");
+  });
+
+  function el(tag, attrs, text) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function anchorPoint(fromEl, toEl, offset) {
+    const fx = fromEl.offsetLeft, fy = fromEl.offsetTop, fw = fromEl.offsetWidth, fh = fromEl.offsetHeight;
+    const tx = toEl.offsetLeft, ty = toEl.offsetTop, tw = toEl.offsetWidth, th = toEl.offsetHeight;
+    const cx1 = fx + fw / 2, cy1 = fy + fh / 2;
+    const cx2 = tx + tw / 2, cy2 = ty + th / 2;
+    const dx = cx2 - cx1, dy = cy2 - cy1;
+    if (dx === 0 && dy === 0) return { x: cx1, y: cy1 };
+    const hw = fw / 2 + offset, hh = fh / 2 + offset;
+    const scale = Math.min(hw / Math.abs(dx || 1e-6), hh / Math.abs(dy || 1e-6));
+    return { x: cx1 + dx * scale, y: cy1 + dy * scale };
+  }
+
+  function drawEdges() {
+    edgeLayer.innerHTML = "";
+    Object.keys(edgeEls).forEach(function (k) { delete edgeEls[k]; });
+    Object.keys(edgeLabels).forEach(function (k) { delete edgeLabels[k]; });
+
+    EDGES.forEach(function (edge) {
+      const fromEl = nodeEls[edge.from];
+      const toEl = nodeEls[edge.to];
+      if (!fromEl || !toEl) return;
+      const p1 = anchorPoint(fromEl, toEl, 4);
+      const p2 = anchorPoint(toEl, fromEl, 4);
+      const path = el("path", {
+        d: "M " + p1.x.toFixed(1) + " " + p1.y.toFixed(1) + " L " + p2.x.toFixed(1) + " " + p2.y.toFixed(1),
+        class: "edge",
+        "data-id": edge.id,
+        "marker-end": "url(#arrow)"
+      });
+      edgeLayer.appendChild(path);
+      edgeEls[edge.id] = path;
+
+      if (edge.label) {
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2 - 6;
+        const label = el("text", { x: mx.toFixed(1), y: my.toFixed(1), class: "edge-label", "text-anchor": "middle" }, edge.label);
+        edgeLayer.appendChild(label);
+        edgeLabels[edge.id] = label;
+      }
+    });
+  }
+
+  function resetVisuals() {
+    NODE_IDS.forEach(function (id) {
+      const node = nodeEls[id];
+      node.classList.remove("active", "success", "warn", "error");
+      badgeEls[id].setAttribute("data-state", "idle");
+      badgeEls[id].textContent = "Idle";
+    });
+    Object.keys(edgeEls).forEach(function (id) {
+      edgeEls[id].classList.remove("active", "warn", "err");
+      edgeEls[id].setAttribute("marker-end", "url(#arrow)");
+    });
+    packetLayer.innerHTML = "";
+    cacheSub.innerHTML = "DTCViewModel.GetInstance()<br/>LoginViewModel · solutionsViewModel";
+    logList.innerHTML = "<div class=\"log-empty\">No events yet. Press Play.</div>";
+    currentTitle.textContent = "Ready";
+    currentDetail.textContent = "Select a scenario and press Play to trace the real MVVM wiring.";
+  }
+
+  function setBadge(id, state) {
+    const badge = badgeEls[id];
+    if (!badge) return;
+    const map = { processing: "Processing", success: "Success", warning: "Warning", error: "Error", idle: "Idle" };
+    badge.setAttribute("data-state", state);
+    badge.textContent = map[state] || "Idle";
+  }
+
+  function appendLog(text, type, stepNum) {
+    if (logList.querySelector(".log-empty")) logList.innerHTML = "";
+    elapsed += 420;
+    const entry = document.createElement("div");
+    entry.className = "log-entry" + (type === "warn" ? " warn" : type === "err" ? " err" : type === "ok" ? " ok" : "");
+    const time = document.createElement("span");
+    time.className = "log-time";
+    time.textContent = "t+" + elapsed + "ms";
+    const msg = document.createElement("span");
+    msg.className = "log-text";
+    msg.textContent = text;
+    entry.appendChild(time);
+    entry.appendChild(msg);
+    logList.appendChild(entry);
+    logList.scrollTop = logList.scrollHeight;
+  }
+
+  function animatePacket(edgeIds) {
+    packetLayer.innerHTML = "";
+    (edgeIds || []).forEach(function (edgeId) {
+      const path = edgeEls[edgeId];
+      if (!path) return;
+      const len = path.getTotalLength();
+      const circle = el("circle", { r: 5, class: "packet" });
+      packetLayer.appendChild(circle);
+      const start = performance.now();
+      const duration = 520;
+      function tick(now) {
+        const t = Math.min(1, (now - start) / duration);
+        const point = path.getPointAtLength(len * t);
+        circle.setAttribute("cx", point.x.toFixed(1));
+        circle.setAttribute("cy", point.y.toFixed(1));
+        if (t < 1 && packetLayer.contains(circle)) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  function applyStep(step) {
+    NODE_IDS.forEach(function (id) {
+      const node = nodeEls[id];
+      node.classList.remove("active", "success", "warn", "error");
+      if (badgeEls[id].getAttribute("data-state") !== "idle") {
+        badgeEls[id].setAttribute("data-state", "idle");
+        badgeEls[id].textContent = "Idle";
+      }
+    });
+    Object.keys(edgeEls).forEach(function (id) {
+      edgeEls[id].classList.remove("active", "warn", "err");
+      edgeEls[id].setAttribute("marker-end", "url(#arrow)");
+    });
+
+    (step.active || []).forEach(function (id) {
+      nodeEls[id].classList.add("active");
+    });
+    Object.keys(step.states || {}).forEach(function (id) {
+      const st = step.states[id];
+      setBadge(id, st);
+      if (st === "success") nodeEls[id].classList.add("success");
+      if (st === "warning") nodeEls[id].classList.add("warn");
+      if (st === "error") nodeEls[id].classList.add("error");
+    });
+    (step.edges || []).forEach(function (id) {
+      const p = edgeEls[id];
+      if (!p) return;
+      p.classList.add("active");
+      p.setAttribute("marker-end", "url(#arrowActive)");
+    });
+    if (step.flow && step.flow.length) animatePacket(step.flow);
+
+    if (step.cache) cacheSub.innerHTML = step.cache;
+    currentTitle.textContent = step.title;
+    currentDetail.textContent = step.detail;
+    appendLog(step.log, step.type || "info", stepIndex + 1);
+  }
+
+  function updateCounter() {
+    const scen = SCENARIOS[currentScenarioKey];
+    stepCounter.textContent = "Step " + Math.max(0, stepIndex + 1) + " / " + scen.steps.length;
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    playing = false;
+    playBtn.textContent = "Play";
+  }
+
+  function finishScenario() {
+    stopTimer();
+    playBtn.textContent = "Replay";
+    stepCounter.textContent = "Done · " + SCENARIOS[currentScenarioKey].steps.length + " steps";
+  }
+
+  function playScenario() {
+    const scen = SCENARIOS[currentScenarioKey];
+    if (stepIndex >= scen.steps.length - 1) {
+      resetScenarioRun();
+    }
+    playing = true;
+    playBtn.textContent = "Pause";
+    if (stepIndex < 0) {
+      stepIndex = 0;
+      applyStep(scen.steps[0]);
+      updateCounter();
+    }
+    timer = setInterval(function () {
+      const s = SCENARIOS[currentScenarioKey];
+      if (stepIndex >= s.steps.length - 1) {
+        finishScenario();
+        return;
+      }
+      stepIndex += 1;
+      applyStep(s.steps[stepIndex]);
+      updateCounter();
+      if (stepIndex >= s.steps.length - 1) finishScenario();
+    }, 1300);
+  }
+
+  function resetScenarioRun() {
+    stopTimer();
+    stepIndex = -1;
+    elapsed = 0;
+    resetVisuals();
+    updateCounter();
+    playBtn.textContent = "Play";
+  }
+
+  function chooseScenario(key) {
+    currentScenarioKey = key;
+    scenarioBtns.forEach(function (b) {
+      b.classList.toggle("active", b.dataset.scenario === key);
+    });
+    resetScenarioRun();
+    currentTitle.textContent = SCENARIOS[key].title;
+    currentDetail.textContent = SCENARIOS[key].steps.length + " steps · press Play or step through automatically.";
+  }
+
+  playBtn.addEventListener("click", function () {
+    if (playing) {
+      stopTimer();
+      playBtn.textContent = "Resume";
+    } else {
+      playScenario();
+    }
+  });
+
+  resetBtn.addEventListener("click", function () {
+    resetScenarioRun();
+  });
+
+  scenarioBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      chooseScenario(btn.dataset.scenario);
+    });
+  });
+
+  function fitStage() {
+    const available = stageScroll.clientWidth - 4;
+    const scale = Math.min(1, available / 1100);
+    stage.style.transform = "scale(" + scale.toFixed(4) + ")";
+    stageScroll.style.height = Math.ceil(640 * scale) + "px";
+  }
+
+  window.addEventListener("resize", fitStage);
+  if (window.ResizeObserver) {
+    new ResizeObserver(fitStage).observe(stageScroll);
+  }
+
+  // init
+  drawEdges();
+  fitStage();
+  chooseScenario("standard");
+})();
+</script>
+</body>
+</html>
