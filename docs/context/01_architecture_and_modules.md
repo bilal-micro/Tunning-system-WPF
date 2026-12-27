@@ -1,5 +1,7 @@
 # 01 — Architecture & Modules
 
+> **Historical baseline notice:** this document describes the pre-rewrite `main` @ `bbf46e3` snapshot and is kept for historical reference only. The repository has since been remediated and is now **paused at the offline stub layer (no real backend planned)** — libraries multi-target `net48;net6.0`, are referenced by `Client.WPF`, `ITool` is a public interface, `Client.Solutions.Services.Tool` namespace is fixed, and `Client.Tests` exists. For the current state see [`README.md`](../../README.md) and [`docs/PRE_PUBLISH_AUDIT.md`](../PRE_PUBLISH_AUDIT.md).
+
 Verified against `main` @ `bbf46e3`. Solution format: Visual Studio 2022 (`17.6.33815.320`), `SolutionGuid = {74DE4F9B-246A-455F-B630-A43563E4296A}`.
 
 ## Solution Projects
