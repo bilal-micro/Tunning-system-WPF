@@ -1,0 +1,25 @@
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+bin/
+obj/
+
+# NuGet restore cache (restored via Client.WPF/packages.config)
+packages/
+*.nupkg
+
+# Test outputs
+TestResults/
+*.trx
+
+# Firmware / raw binary dumps
+*.bin
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
