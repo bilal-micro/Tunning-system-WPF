@@ -1,23 +1,25 @@
-﻿using Client.WPF.state.Navigator;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System;
 using System.Windows.Input;
+using Client.WPF.state.Navigator;
 using Client.WPF.ViewModels;
 
 namespace Client.WPF.Commands
 {
     internal class UpadteCurrentViewModelCommand : ICommand
     {
-        public event EventHandler CanExecuteChanged;
-        private INavigator _navigator;
+        private readonly INavigator _navigator;
 
         public UpadteCurrentViewModelCommand(INavigator navigator)
         {
-            _navigator = navigator;
+            _navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
         }
+
+        public event EventHandler CanExecuteChanged
+        {
+            add { }
+            remove { }
+        }
+
         public bool CanExecute(object parameter)
         {
             return true;
@@ -25,21 +27,29 @@ namespace Client.WPF.Commands
 
         public void Execute(object parameter)
         {
-            if (parameter is ViewType)
+            if (!(parameter is ViewType))
             {
-                ViewType viewType = (ViewType)parameter;
-                switch (viewType)
-                {
-                    case ViewType.Solution:
-                        _navigator._CurrentViewModel =  solutionsViewModel.GetInstance();
-                        break;
-                    case ViewType.DTC:
-                        _navigator._CurrentViewModel =  DTCViewModel.GetInstance();
-                        break;
-                    case ViewType.Login:
-                        _navigator._CurrentViewModel =  LoginViewModel.GetInstance();
-                        break;
-                }
+                return;
+            }
+
+            var viewType = (ViewType)parameter;
+            switch (viewType)
+            {
+                case ViewType.Solution:
+                    _navigator.CurrentViewModel = solutionsViewModel.GetInstance();
+                    break;
+                case ViewType.DTC:
+                    _navigator.CurrentViewModel = DTCViewModel.GetInstance();
+                    break;
+                case ViewType.Login:
+                    _navigator.CurrentViewModel = LoginViewModel.GetInstance();
+                    break;
+                case ViewType.New:
+                case ViewType.HEXView:
+                case ViewType.Plot:
+                case ViewType.Map:
+                    _navigator.CurrentViewModel = null;
+                    break;
             }
         }
     }

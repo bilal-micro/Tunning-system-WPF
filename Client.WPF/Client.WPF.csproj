@@ -198,6 +198,28 @@
   <ItemGroup>
     <Resource Include="assets\logo.jpg" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Client.Domain\Client.Domain.csproj">
+      <Project>{B7264A6F-8124-42F4-AFD7-C5E346D3B97B}</Project>
+      <Name>Client.Domain</Name>
+      <SetTargetFramework>TargetFramework=net48</SetTargetFramework>
+    </ProjectReference>
+    <ProjectReference Include="..\Client.API\Client.API.csproj">
+      <Project>{0E863DBC-E6B1-49A9-A79E-08379C53B79C}</Project>
+      <Name>Client.API</Name>
+      <SetTargetFramework>TargetFramework=net48</SetTargetFramework>
+    </ProjectReference>
+    <ProjectReference Include="..\Client.DTC\Client.DTC.csproj">
+      <Project>{18023B50-C8FF-4FC2-A9DF-9D6905DD1B55}</Project>
+      <Name>Client.DTC</Name>
+      <SetTargetFramework>TargetFramework=net48</SetTargetFramework>
+    </ProjectReference>
+    <ProjectReference Include="..\Client.Solutions\Client.Solutions.csproj">
+      <Project>{EB88A69E-48BB-424C-BF7B-7E77120DDEDA}</Project>
+      <Name>Client.Solutions</Name>
+      <SetTargetFramework>TargetFramework=net48</SetTargetFramework>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\MaterialDesignThemes.4.9.0\build\MaterialDesignThemes.targets" Condition="Exists('..\packages\MaterialDesignThemes.4.9.0\build\MaterialDesignThemes.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

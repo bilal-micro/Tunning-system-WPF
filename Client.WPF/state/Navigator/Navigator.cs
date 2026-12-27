@@ -1,12 +1,7 @@
-﻿using Client.WPF.Commands;
+﻿using System.Windows.Input;
+using Client.WPF.Commands;
 using Client.WPF.Models;
 using Client.WPF.ViewModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Input;
 
 namespace Client.WPF.state.Navigator
 {
@@ -20,20 +15,32 @@ namespace Client.WPF.state.Navigator
         DTC,
         Login,
     }
+
     internal class Navigator : ObservableObject, INavigator
     {
-        public ViewModelBase CurrentViewModel { get; set; }
-        public ViewModelBase _CurrentViewModel
+        private ViewModelBase _currentViewModel;
+        private readonly ICommand _updateCurrentViewModelCommand;
+
+        public Navigator()
         {
-            get { return CurrentViewModel; }
+            _updateCurrentViewModelCommand = new UpadteCurrentViewModelCommand(this);
+        }
+
+        public ViewModelBase CurrentViewModel
+        {
+            get => _currentViewModel;
             set
             {
-                CurrentViewModel = value;
+                if (ReferenceEquals(_currentViewModel, value))
+                {
+                    return;
+                }
+
+                _currentViewModel = value;
                 OnPropertyChanged(nameof(CurrentViewModel));
             }
         }
-        public ICommand UpadteCurrentViwModelCommand => new UpadteCurrentViewModelCommand(this);
 
-
+        public ICommand UpadteCurrentViwModelCommand => _updateCurrentViewModelCommand;
     }
 }
