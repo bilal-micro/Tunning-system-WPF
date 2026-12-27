@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="archTitle archDesc">
+  <title id="archTitle">File Express Solution Architecture</title>
+  <desc id="archDesc">Layered architecture of the six-project solution: Client.WPF on net48 presenting the shell and DTC viewer, four multi-target net48 and net6.0 libraries, Client.Tests with sixty-one xUnit facts across seven files, and a windows-latest GitHub Actions CI workflow.</desc>
+
+  <style>
+    svg { font-family: ui-sans-serif, system-ui, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0C0C34"/>
+      <stop offset="1" stop-color="#181B24"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0 H0 V32" fill="none" stroke="#F3F4F6" stroke-opacity=".035" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#7C8794"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ECB159"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="540" rx="20" fill="url(#bgGrad)"/>
+  <rect x="0" y="0" width="1200" height="540" rx="20" fill="url(#grid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="538.5" rx="19.25" fill="none" stroke="#3F4448" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="40" y="44" fill="#F3F4F6" font-size="26" font-weight="800">Solution Architecture</text>
+  <text x="40" y="68" fill="#AEB5BC" font-size="12.8">6 projects in Client.sln · Client.WPF (net48) references four net48;net6.0 libraries · main @ 3ba3d59</text>
+
+  <!-- Legend -->
+  <g font-size="10.5" fill="#AEB5BC">
+    <circle cx="842" cy="40" r="4" fill="#51CF66"/>
+    <text x="852" y="43.5">Wired / Working</text>
+    <circle cx="962" cy="40" r="4" fill="#FFD066"/>
+    <text x="972" y="43.5">Library + Tested</text>
+    <circle cx="1090" cy="40" r="4" fill="#94A3B8"/>
+    <text x="1100" y="43.5">Placeholder</text>
+  </g>
+
+  <!-- UI layer band -->
+  <rect x="40" y="88" width="1120" height="132" rx="18" fill="#181B24" stroke="#3F4448" stroke-width="1.5"/>
+  <text x="60" y="111" fill="#ECB159" font-size="11" font-weight="700" letter-spacing="1.3">UI LAYER · Client.WPF (net48 WinExe)</text>
+
+  <path d="M290 165 H320 V162 H340" fill="none" stroke="#7C8794" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M320 162 H590" fill="none" stroke="#7C8794" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M320 162 H864" fill="none" stroke="#7C8794" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="124" width="230" height="82" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+  <circle cx="262" cy="142" r="4" fill="#51CF66"/>
+  <text x="78" y="151" fill="#F3F4F6" font-size="16" font-weight="700">Client.WPF</text>
+  <text x="78" y="170" class="mono" fill="#ECB159" font-size="11">net48 · WinExe</text>
+  <text x="78" y="189" fill="#AEB5BC" font-size="10.5">App.xaml.cs · MainWindow.xaml</text>
+
+  <rect x="340" y="126" width="230" height="72" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+  <text x="356" y="148" fill="#F3F4F6" font-size="13.5" font-weight="700">Shell + Navigation</text>
+  <text x="356" y="166" fill="#AEB5BC" font-size="10.2">MainWindow · SideTab · Navigator</text>
+  <text x="356" y="182" class="mono" fill="#AEB5BC" font-size="9.4">UpadteCurrentViewModelCommand</text>
+
+  <rect x="590" y="126" width="254" height="72" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+  <circle cx="826" cy="142" r="4" fill="#51CF66"/>
+  <text x="606" y="148" fill="#F3F4F6" font-size="13.5" font-weight="700">DTC Viewer</text>
+  <text x="606" y="166" fill="#AEB5BC" font-size="10.2">DTCViewModel + DTC.xaml</text>
+  <text x="606" y="182" fill="#AEB5BC" font-size="10.2">virtualized DTCTable DataGrid</text>
+
+  <rect x="864" y="126" width="276" height="72" rx="12" fill="#1C1E20" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <circle cx="1124" cy="142" r="4" fill="#94A3B8"/>
+  <text x="880" y="148" fill="#F3F4F6" font-size="13.5" font-weight="700">Login / Solutions views</text>
+  <text x="880" y="166" fill="#AEB5BC" font-size="10.2">empty Grid views · minimal singleton VMs</text>
+  <text x="880" y="182" fill="#AEB5BC" font-size="10.2">6 other ViewTypes reset content to null</text>
+
+  <text x="60" y="210" fill="#AEB5BC" font-size="10.3">References use ProjectReference + SetTargetFramework=TargetFramework=net48 · DataTemplates map DTCViewModel, LoginViewModel, solutionsViewModel</text>
+
+  <!-- UI to libraries connector -->
+  <line x1="600" y1="222" x2="600" y2="246" stroke="#ECB159" stroke-width="1.8" marker-end="url(#arrowAmber)"/>
+  <text x="614" y="241" fill="#AEB5BC" font-size="10.4">ProjectReference · SetTargetFramework=net48</text>
+
+  <!-- Core libraries band -->
+  <rect x="40" y="252" width="1120" height="138" rx="18" fill="#181B24" stroke="#3F4448" stroke-width="1.5"/>
+  <text x="60" y="276" fill="#ECB159" font-size="11" font-weight="700" letter-spacing="1.3">CORE LIBRARIES · SDK-style · net48;net6.0</text>
+
+  <g>
+    <rect x="60" y="288" width="255" height="84" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+    <circle cx="293" cy="305" r="4" fill="#51CF66"/>
+    <text x="76" y="312" fill="#F3F4F6" font-size="14" font-weight="700">Client.Domain</text>
+    <text x="76" y="330" class="mono" fill="#ECB159" font-size="10.5">net48;net6.0</text>
+    <text x="76" y="348" fill="#AEB5BC" font-size="10.2">Models · DTOs · service contracts</text>
+    <text x="76" y="363" fill="#AEB5BC" font-size="10.2">IEcuFileParser · IDtcService · patcher</text>
+  </g>
+  <g>
+    <rect x="335" y="288" width="255" height="84" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+    <circle cx="568" cy="305" r="4" fill="#51CF66"/>
+    <text x="351" y="312" fill="#F3F4F6" font-size="14" font-weight="700">Client.DTC</text>
+    <text x="351" y="330" class="mono" fill="#ECB159" font-size="10.5">net48;net6.0</text>
+    <text x="351" y="348" fill="#AEB5BC" font-size="10.2">Parser · profile engine · patcher</text>
+    <text x="351" y="363" fill="#AEB5BC" font-size="10.2">Checksums · XML loader · Tool</text>
+  </g>
+  <g>
+    <rect x="610" y="288" width="255" height="84" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+    <circle cx="843" cy="305" r="4" fill="#FFD066"/>
+    <text x="626" y="312" fill="#F3F4F6" font-size="14" font-weight="700">Client.Solutions</text>
+    <text x="626" y="330" class="mono" fill="#ECB159" font-size="10.5">net48;net6.0</text>
+    <text x="626" y="348" fill="#AEB5BC" font-size="10.2">Services/Tool.cs · catalog stub</text>
+    <text x="626" y="363" fill="#AEB5BC" font-size="10.2">STAGE1 · STAGE2 · REVLIMIT · IDLE</text>
+  </g>
+  <g>
+    <rect x="885" y="288" width="255" height="84" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+    <circle cx="1118" cy="305" r="4" fill="#FFD066"/>
+    <text x="901" y="312" fill="#F3F4F6" font-size="14" font-weight="700">Client.API</text>
+    <text x="901" y="330" class="mono" fill="#ECB159" font-size="10.5">net48;net6.0</text>
+    <text x="901" y="348" fill="#AEB5BC" font-size="10.2">Services/API.cs · offline stub</text>
+    <text x="901" y="363" fill="#AEB5BC" font-size="10.2">Zero network calls · deterministic</text>
+  </g>
+
+  <text x="600" y="407" text-anchor="middle" fill="#AEB5BC" font-size="10.4">Client.Tests references all four libraries on net6.0 · CI restores NuGet, builds Release with msbuild, then runs dotnet test</text>
+
+  <!-- Tests and CI band -->
+  <rect x="40" y="416" width="1120" height="106" rx="18" fill="#181B24" stroke="#3F4448" stroke-width="1.5"/>
+  <text x="60" y="438" fill="#ECB159" font-size="11" font-weight="700" letter-spacing="1.3">VERIFICATION &amp; CI</text>
+
+  <rect x="60" y="448" width="660" height="62" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+  <text x="76" y="470" fill="#F3F4F6" font-size="14" font-weight="700">Client.Tests</text>
+  <text x="76" y="487" class="mono" fill="#ECB159" font-size="10.2">net6.0 · xUnit · 7 files · 61 [Fact]</text>
+  <circle cx="700" cy="462" r="4" fill="#51CF66"/>
+
+  <!-- Mini bar chart: exact facts per test file -->
+  <g font-size="7.4" fill="#AEB5BC" text-anchor="middle">
+    <text x="410" y="459" fill="#F3F4F6">12</text>
+    <rect x="398" y="463" width="24" height="27" rx="3" fill="#ECB159"/>
+    <text x="410" y="502">DTC</text>
+
+    <text x="448" y="466" fill="#F3F4F6">10</text>
+    <rect x="436" y="470" width="24" height="20" rx="3" fill="#ECB159" fill-opacity=".85"/>
+    <text x="448" y="502">LOAD</text>
+
+    <text x="486" y="466" fill="#F3F4F6">10</text>
+    <rect x="474" y="470" width="24" height="20" rx="3" fill="#ECB159" fill-opacity=".85"/>
+    <text x="486" y="502">XML</text>
+
+    <text x="524" y="471" fill="#F3F4F6">8</text>
+    <rect x="512" y="475" width="24" height="15" rx="3" fill="#51CF66" fill-opacity=".8"/>
+    <text x="524" y="502">CHK</text>
+
+    <text x="562" y="471" fill="#F3F4F6">8</text>
+    <rect x="550" y="475" width="24" height="15" rx="3" fill="#51CF66" fill-opacity=".8"/>
+    <text x="562" y="502">API</text>
+
+    <text x="600" y="473" fill="#F3F4F6">7</text>
+    <rect x="588" y="477" width="24" height="13" rx="3" fill="#51CF66" fill-opacity=".8"/>
+    <text x="600" y="502">PATCH</text>
+
+    <text x="638" y="474" fill="#F3F4F6">6</text>
+    <rect x="626" y="478" width="24" height="12" rx="3" fill="#51CF66" fill-opacity=".8"/>
+    <text x="638" y="502">CORE</text>
+  </g>
+
+  <rect x="740" y="448" width="400" height="62" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
+  <circle cx="1122" cy="462" r="4" fill="#51CF66"/>
+  <text x="756" y="468" class="mono" fill="#F3F4F6" font-size="11.6" font-weight="600">.github/workflows/ci.yml</text>
+  <text x="756" y="484" fill="#AEB5BC" font-size="10.1">windows-latest · nuget restore · msbuild Release</text>
+  <text x="756" y="499" class="mono" fill="#AEB5BC" font-size="9.7">dotnet test Client.Tests --configuration Release</text>
+
+  <text x="40" y="533" fill="#AEB5BC" font-size="10">Verified against main @ 3ba3d59 · dashed boxes mark placeholder surfaces · test bar chart values match [Fact] counts in Client.Tests</text>
+</svg>
