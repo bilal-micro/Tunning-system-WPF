@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 6 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up NuGet
+        uses: nuget/setup-nuget@v2
+
+      - name: Restore packages
+        run: nuget restore Client.sln
+
+      - name: Restore test project
+        run: dotnet restore Client.Tests/Client.Tests.csproj
+
+      - name: Build solution (net48;net6.0 libs + WPF shell)
+        run: msbuild Client.sln /p:Configuration=Release /m
+
+      - name: Run tests
+        run: dotnet test Client.Tests/Client.Tests.csproj --configuration Release --no-restore
