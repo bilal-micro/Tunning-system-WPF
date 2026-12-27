@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Client.Domain.Services
+﻿namespace Client.Domain.Services
 {
-    internal class ITool
+    /// <summary>Base contract shared by backend tool services.</summary>
+    public interface ITool
     {
+        string Name { get; }
     }
 }

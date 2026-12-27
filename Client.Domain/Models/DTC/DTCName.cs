@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace Client.Domain.Models.DTC
+﻿namespace Client.Domain.Models.DTC
 {
-    internal class DTCName
+    /// <summary>Normalized diagnostic trouble code and its descriptive metadata.</summary>
+    public class DTCName
     {
+        public string Code { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        public string Severity { get; set; } = "Unknown";
     }
 }
