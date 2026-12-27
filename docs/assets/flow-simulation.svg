@@ -1,0 +1,488 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="simTitle simDesc">
+  <title id="simTitle">File Express — Live MVVM Architecture Simulation</title>
+  <desc id="simDesc">An 18-second looping animated diagram of the Tunning-system-WPF prototype: NavigationBar passes a ViewType to UpadteCurrentViewModelCommand, which allocates or reuses singleton ViewModels through Navigator and App.xaml DataTemplates, plus the unhandled ViewType fallthrough and DispatcherUnhandledException recovery path.</desc>
+
+  <style>
+    .bg { fill: url(#bgGrad); }
+    text { font-family: ui-sans-serif, system-ui, "Segoe UI", -apple-system, sans-serif; }
+    .title { font-size: 20px; font-weight: 700; fill: #E8E8FF; letter-spacing: .2px; }
+    .subtitle { font-size: 11px; fill: #9A9AC8; }
+    .fe { font-size: 18px; font-weight: 800; fill: #1C1200; text-anchor: middle; }
+    .pill-text { font-size: 9px; font-weight: 700; letter-spacing: .6px; fill: #ECB159; text-anchor: middle; }
+    .chip-text { font-size: 10px; font-weight: 700; fill: #9A9AC8; text-anchor: middle; }
+    .chip-text-on { font-size: 10px; font-weight: 700; fill: #FFD899; text-anchor: middle; }
+    .card { fill: #13133D; stroke-width: 1.5; }
+    .k-ui { stroke: #3D7EBB; }
+    .k-core { stroke: #7C69B8; }
+    .k-data { stroke: #B57C3E; }
+    .k-decision { stroke: #B55B6E; fill: #22112A; }
+    .k-infra { stroke: #5E6673; }
+    .node-title { font-size: 12.5px; font-weight: 700; fill: #E8E8FF; }
+    .node-title-sm { font-size: 11px; font-weight: 700; fill: #E8E8FF; }
+    .node-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; fill: #9A9AC8; }
+    .node-sub-sm { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9px; fill: #9A9AC8; }
+    .badge { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.5px; font-weight: 700; letter-spacing: .5px; fill: #9A9AC8; text-anchor: middle; }
+    .badge-amber { fill: #FFD899; }
+    .badge-green { fill: #A9F0B6; }
+    .badge-warn { fill: #FFD0A0; }
+    .badge-err { fill: #FFB3B3; }
+    .edge { fill: none; stroke: #34346F; stroke-width: 2; }
+    .edge-hi { fill: none; stroke: #ECB159; stroke-width: 3; opacity: 0; animation-duration: 18s; animation-iteration-count: infinite; animation-timing-function: linear; }
+    .edge-hi-warn { stroke: #FFA94D; }
+    .edge-hi-err { stroke: #FF6B6B; }
+    .edge-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8px; fill: #B4B4E2; paint-order: stroke fill; stroke: #07071F; stroke-width: 2.5px; stroke-linejoin: round; }
+    .anim { opacity: 0; animation-duration: 18s; animation-iteration-count: infinite; animation-timing-function: linear; }
+    .gA { animation-name: gA; }
+    .gB { animation-name: gB; }
+    .gC1 { animation-name: gC1; }
+    .gC3 { animation-name: gC3; }
+    .gD { animation-name: gD; }
+    .gEerr { animation-name: gEerr; }
+    .gEok { animation-name: gEok; }
+    .gF1 { animation-name: gF1; }
+    .gF2 { animation-name: gF2; }
+    .gG { animation-name: gC3; }
+    .gH { animation-name: gH; }
+    .gI1 { animation-name: gI1; }
+    .gI2 { animation-name: gEok; }
+    .gJ { animation-name: gJ; }
+    .hi-click { animation-name: gA; }
+    .hi-exec { animation-name: gB; }
+    .hi-handled { animation-name: hiHandled; }
+    .hi-get { animation-name: hiGet; }
+    .hi-assign { animation-name: hiAssign; }
+    .hi-notify { animation-name: hiNotify; }
+    .hi-render { animation-name: hiRender; }
+    .hi-noop { animation-name: gC3; }
+    .hi-hook { animation-name: hiHook; }
+    .chip-hi { opacity: 0; animation-duration: 18s; animation-iteration-count: infinite; animation-timing-function: linear; }
+    .chip-hi1 { animation-name: chip1; }
+    .chip-hi2 { animation-name: chip2; }
+    .chip-hi3 { animation-name: chip3; }
+    .actlog { opacity: 0; animation-duration: 18s; animation-iteration-count: infinite; animation-timing-function: linear; }
+    .actlog1 { animation-name: chip1; }
+    .actlog2 { animation-name: chip2; }
+    .actlog3 { animation-name: chip3; }
+    .log-head { font-size: 9px; font-weight: 700; letter-spacing: .8px; fill: #9A9AC8; }
+    .log-line { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #D6D6F7; }
+    .log-ok { fill: #A9F0B6; }
+    .log-warn { fill: #FFD0A0; }
+    .log-err { fill: #FFB3B3; }
+    .tick { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.5px; fill: #8F8FC4; }
+    .legend-text { font-size: 9px; fill: #B4B4E2; }
+    .stub-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9px; letter-spacing: .8px; fill: #8F8FC4; }
+    .stub-box { fill: #10102F; stroke: #55558F; stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .stub-title { font-size: 10.5px; font-weight: 700; fill: #E8E8FF; }
+    .stub-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 8.8px; fill: #9A9AC8; }
+    .footer { font-size: 9px; fill: #9A9AC8; }
+    .pkt { fill: #ECB159; opacity: 0; animation-name: pkt; animation-duration: 18s; animation-iteration-count: infinite; animation-timing-function: linear; }
+    .pkt-ok { fill: #51CF66; }
+    .pkt-warn { fill: #FFA94D; }
+    .pkt-err { fill: #FF6B6B; }
+    .d02 { animation-delay: .2s; } .d12 { animation-delay: 1.2s; } .d22 { animation-delay: 2.2s; } .d32 { animation-delay: 3.2s; }
+    .d44 { animation-delay: 4.4s; } .d54 { animation-delay: 5.4s; } .d72 { animation-delay: 7.2s; } .d80 { animation-delay: 8s; }
+    .d88 { animation-delay: 8.8s; } .d96 { animation-delay: 9.6s; } .d104 { animation-delay: 10.4s; } .d111 { animation-delay: 11.1s; }
+    .d121 { animation-delay: 12.1s; } .d130 { animation-delay: 13s; } .d139 { animation-delay: 13.9s; } .d150 { animation-delay: 15s; }
+    .progress-fill { transform-box: fill-box; transform-origin: left center; transform: scaleX(.389); animation: progress 18s linear infinite; }
+
+    @keyframes gA { 0%,1.1%{opacity:0} 1.2%,7.6%{opacity:1} 7.8%,39.9%{opacity:0} 40%,45.5%{opacity:1} 45.6%,67.1%{opacity:0} 67.22%,73.2%{opacity:1} 73.33%,100%{opacity:0} }
+    @keyframes gB { 0%,6.6%{opacity:0} 6.67%,13.3%{opacity:1} 13.4%,44.3%{opacity:0} 44.44%,50%{opacity:1} 50.1%,72.1%{opacity:0} 72.22%,77.7%{opacity:1} 77.78%,100%{opacity:0} }
+    @keyframes gC1 { 0%,12.1%{opacity:0} 12.22%,37.7%{opacity:1} 37.78%,48.8%{opacity:0} 48.89%,66.6%{opacity:1} 66.67%,100%{opacity:0} }
+    @keyframes gC3 { 0%,77.1%{opacity:0} 77.22%,100%{opacity:1} }
+    @keyframes gD { 0%,17.7%{opacity:0} 17.78%,33.2%{opacity:1} 33.33%,53.2%{opacity:0} 53.33%,64.4%{opacity:1} 64.44%,100%{opacity:0} }
+    @keyframes gEerr { 0%,82.7%{opacity:0} 82.78%,91%{opacity:1} 91.11%,100%{opacity:0} }
+    @keyframes gEok { 0%,91%{opacity:0} 91.11%,99.4%{opacity:1} 99.44%,100%{opacity:0} }
+    @keyframes gF1 { 0%,12.1%{opacity:0} 12.22%,24.3%{opacity:1} 24.44%,100%{opacity:0} }
+    @keyframes gF2 { 0%,24.3%{opacity:0} 24.44%,37.7%{opacity:1} 37.78%,48.8%{opacity:0} 48.89%,66.6%{opacity:1} 66.67%,100%{opacity:0} }
+    @keyframes gH { 0%,24.3%{opacity:0} 24.44%,37.7%{opacity:1} 37.78%,57.7%{opacity:0} 57.78%,66.6%{opacity:1} 66.67%,100%{opacity:0} }
+    @keyframes gI1 { 0%,84.3%{opacity:0} 84.44%,91%{opacity:1} 91.11%,100%{opacity:0} }
+    @keyframes gJ { 0%,32.1%{opacity:0} 32.22%,38.8%{opacity:1} 38.89%,62.1%{opacity:0} 62.22%,66.6%{opacity:1} 66.67%,100%{opacity:0} }
+    @keyframes hiHandled { 0%,12.1%{opacity:0} 12.22%,24.3%{opacity:1} 24.44%,48.8%{opacity:0} 48.89%,57.7%{opacity:1} 57.78%,100%{opacity:0} }
+    @keyframes hiGet { 0%,12.1%{opacity:0} 12.22%,18.8%{opacity:1} 18.89%,48.8%{opacity:0} 48.89%,54.3%{opacity:1} 54.44%,100%{opacity:0} }
+    @keyframes hiAssign { 0%,17.7%{opacity:0} 17.78%,25.5%{opacity:1} 25.56%,53.2%{opacity:0} 53.33%,58.8%{opacity:1} 58.89%,100%{opacity:0} }
+    @keyframes hiNotify { 0%,24.3%{opacity:0} 24.44%,31%{opacity:1} 31.11%,57.7%{opacity:0} 57.78%,62.7%{opacity:1} 62.78%,100%{opacity:0} }
+    @keyframes hiRender { 0%,29.9%{opacity:0} 30%,36.6%{opacity:1} 36.67%,61.6%{opacity:0} 61.67%,66.6%{opacity:1} 66.67%,100%{opacity:0} }
+    @keyframes hiHook { 0%,83.2%{opacity:0} 83.33%,91%{opacity:1} 91.11%,100%{opacity:0} }
+    @keyframes chip1 { 0%,38.7%{opacity:1} 38.89%,100%{opacity:0} }
+    @keyframes chip2 { 0%,38.7%{opacity:0} 38.89%,66.5%{opacity:1} 66.67%,100%{opacity:0} }
+    @keyframes chip3 { 0%,66.5%{opacity:0} 66.67%,100%{opacity:1} }
+    @keyframes pkt { 0%{opacity:0} 0.3%{opacity:1} 5.3%{opacity:1} 5.6%{opacity:0} 100%{opacity:0} }
+    @keyframes progress { 0%{transform:scaleX(0)} 100%{transform:scaleX(1)} }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pkt { display: none; }
+      .anim, .edge-hi, .chip-hi, .actlog { animation: none !important; opacity: 0 !important; }
+      .rm-static { opacity: .65 !important; }
+      .chip-hi1, .actlog1 { opacity: 1 !important; }
+      .progress-fill { animation: none !important; transform: scaleX(.389); }
+    }
+  </style>
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#07071F"/>
+      <stop offset="1" stop-color="#0E0E2E"/>
+    </linearGradient>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ECB159"/>
+      <stop offset="1" stop-color="#B06A10"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#55558F"/>
+    </marker>
+    <marker id="arrowActive" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#ECB159"/>
+    </marker>
+    <marker id="arrowWarn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#FFA94D"/>
+    </marker>
+    <marker id="arrowErr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#FF6B6B"/>
+    </marker>
+    <path id="e-click" d="M214 143 L326 143"/>
+    <path id="e-exec" d="M566 143 L686 143"/>
+    <path id="e-handled" d="M874 143 L974 143"/>
+    <path id="e-get" d="M448 184 L448 234"/>
+    <path id="e-noop" d="M782 184 L782 242"/>
+    <path id="e-assign" d="M470 238 C640 238 1010 230 1010 184"/>
+    <path id="e-notify" d="M1077 184 L1077 234"/>
+    <path id="e-render" d="M1077 320 L1077 372"/>
+    <path id="e-hook" d="M119 320 L119 372"/>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1200" height="720" rx="16"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="718.5" rx="15.5" fill="none" stroke="#26265E" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="24" y="18" width="40" height="40" rx="10" fill="url(#logoGrad)"/>
+  <text x="44" y="45" class="fe">FE</text>
+  <text x="76" y="36" class="title">File Express — Live MVVM Architecture Simulation</text>
+  <text x="76" y="57" class="subtitle">Auto-looping 18s trace of the real MVVM navigation kernel · zero downloads · zero scripts</text>
+  <rect x="1026" y="14" width="150" height="20" rx="10" fill="#241D12" stroke="#8A6A32" stroke-width="1"/>
+  <text x="1101" y="27.5" class="pill-text">PROTOTYPE · NET48 WPF</text>
+  <rect x="849" y="44" width="80" height="24" rx="8" fill="#14143F" stroke="#26265E" stroke-width="1"/>
+  <text x="889" y="59.5" class="chip-text">1 Standard</text>
+  <rect x="937" y="44" width="98" height="24" rx="8" fill="#14143F" stroke="#26265E" stroke-width="1"/>
+  <text x="986" y="59.5" class="chip-text">2 Cache Reuse</text>
+  <rect x="1043" y="44" width="133" height="24" rx="8" fill="#14143F" stroke="#26265E" stroke-width="1"/>
+  <text x="1109.5" y="59.5" class="chip-text">3 Failure &amp; Recovery</text>
+  <g class="chip-hi chip-hi1">
+    <rect x="849" y="44" width="80" height="24" rx="8" fill="#ECB159" fill-opacity=".14" stroke="#ECB159" stroke-width="1"/>
+    <text x="889" y="59.5" class="chip-text-on">1 Standard</text>
+  </g>
+  <g class="chip-hi chip-hi2">
+    <rect x="937" y="44" width="98" height="24" rx="8" fill="#ECB159" fill-opacity=".14" stroke="#ECB159" stroke-width="1"/>
+    <text x="986" y="59.5" class="chip-text-on">2 Cache Reuse</text>
+  </g>
+  <g class="chip-hi chip-hi3">
+    <rect x="1043" y="44" width="133" height="24" rx="8" fill="#ECB159" fill-opacity=".14" stroke="#ECB159" stroke-width="1"/>
+    <text x="1109.5" y="59.5" class="chip-text-on">3 Failure &amp; Recovery</text>
+  </g>
+  <line x1="24" y1="76" x2="1176" y2="76" stroke="#26265E" stroke-width="1"/>
+
+  <!-- Edges -->
+  <use href="#e-click" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-exec" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-handled" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-get" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-noop" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-assign" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-notify" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-render" class="edge" marker-end="url(#arrow)"/>
+  <use href="#e-hook" class="edge" marker-end="url(#arrow)"/>
+
+  <use href="#e-click" class="edge-hi hi-click rm-static" marker-end="url(#arrowActive)"/>
+  <use href="#e-exec" class="edge-hi hi-exec rm-static" marker-end="url(#arrowActive)"/>
+  <use href="#e-handled" class="edge-hi hi-handled rm-static" marker-end="url(#arrowActive)"/>
+  <use href="#e-get" class="edge-hi hi-get rm-static" marker-end="url(#arrowActive)"/>
+  <use href="#e-assign" class="edge-hi hi-assign rm-static" marker-end="url(#arrowActive)"/>
+  <use href="#e-notify" class="edge-hi hi-notify rm-static" marker-end="url(#arrowActive)"/>
+  <use href="#e-render" class="edge-hi hi-render rm-static" marker-end="url(#arrowActive)"/>
+  <use href="#e-noop" class="edge-hi edge-hi-warn hi-noop" marker-end="url(#arrowWarn)"/>
+  <use href="#e-hook" class="edge-hi edge-hi-err hi-hook" marker-end="url(#arrowErr)"/>
+
+  <!-- Edge labels -->
+  <text x="270" y="136" class="edge-label" text-anchor="middle">CommandParameter</text>
+  <text x="626" y="136" class="edge-label" text-anchor="middle">Execute(ViewType)</text>
+  <text x="924" y="136" class="edge-label" text-anchor="middle">DTC · Sol · Login</text>
+  <text x="456" y="213" class="edge-label">GetInstance()</text>
+  <text x="790" y="219" class="edge-label">no case</text>
+  <text x="620" y="223" class="edge-label" text-anchor="middle">_CurrentViewModel = vm</text>
+  <text x="1086" y="213" class="edge-label">PropertyChanged</text>
+  <text x="1086" y="351" class="edge-label">DataTemplate</text>
+  <text x="128" y="351" class="edge-label">exception</text>
+
+  <!-- Nodes: Row 1 -->
+  <g>
+    <rect x="24" y="102" width="190" height="82" rx="12" class="card k-ui"/>
+    <g class="anim gA">
+      <rect x="19" y="97" width="200" height="92" rx="16" fill="none" stroke="#ECB159" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="24" y="102" width="190" height="82" rx="12" fill="none" stroke="#ECB159" stroke-width="2.5"/>
+    </g>
+    <text x="38" y="130" class="node-title">NavigationBar</text>
+    <text x="38" y="149" class="node-sub">Controls/NavigationBar.xaml</text>
+    <text x="38" y="164" class="node-sub">Click → ViewType.DTC</text>
+    <rect x="160" y="93" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="183" y="105" class="badge">IDLE</text>
+    <g class="anim gA">
+      <rect x="148" y="93" width="58" height="18" rx="9" fill="#2B2314" stroke="#ECB159" stroke-width="1"/>
+      <text x="177" y="105" class="badge badge-amber">ACTIVE</text>
+    </g>
+  </g>
+  <g>
+    <rect x="330" y="102" width="236" height="82" rx="12" class="card k-core"/>
+    <g class="anim gB">
+      <rect x="325" y="97" width="246" height="92" rx="16" fill="none" stroke="#ECB159" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="330" y="102" width="236" height="82" rx="12" fill="none" stroke="#ECB159" stroke-width="2.5"/>
+    </g>
+    <text x="344" y="130" class="node-title-sm">UpadteCurrentViewModelCommand</text>
+    <text x="344" y="149" class="node-sub">Commands/</text>
+    <text x="344" y="164" class="node-sub-sm">UpdateCurrentViewModelCommand.cs</text>
+    <rect x="512" y="93" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="535" y="105" class="badge">IDLE</text>
+    <g class="anim gB">
+      <rect x="500" y="93" width="58" height="18" rx="9" fill="#2B2314" stroke="#ECB159" stroke-width="1"/>
+      <text x="529" y="105" class="badge badge-amber">ACTIVE</text>
+    </g>
+  </g>
+  <g>
+    <rect x="690" y="102" width="184" height="82" rx="14" class="card k-decision"/>
+    <g class="anim gC1">
+      <rect x="685" y="97" width="194" height="92" rx="18" fill="none" stroke="#51CF66" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="690" y="102" width="184" height="82" rx="14" fill="none" stroke="#51CF66" stroke-width="2.5"/>
+    </g>
+    <g class="anim gC3">
+      <rect x="685" y="97" width="194" height="92" rx="18" fill="none" stroke="#FFA94D" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="690" y="102" width="184" height="82" rx="14" fill="none" stroke="#FFA94D" stroke-width="2.5"/>
+    </g>
+    <text x="704" y="130" class="node-title">ViewType handled?</text>
+    <text x="704" y="149" class="node-sub">Solution · DTC · Login</text>
+    <text x="704" y="164" class="node-sub-sm">New · HEXView · Plot · Map</text>
+    <rect x="820" y="93" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="843" y="105" class="badge">IDLE</text>
+    <g class="anim gC1">
+      <rect x="814" y="93" width="52" height="18" rx="9" fill="#12281A" stroke="#51CF66" stroke-width="1"/>
+      <text x="840" y="105" class="badge badge-green">MATCH</text>
+    </g>
+    <g class="anim gC3">
+      <rect x="804" y="93" width="62" height="18" rx="9" fill="#2B1E10" stroke="#FFA94D" stroke-width="1"/>
+      <text x="835" y="105" class="badge badge-warn">NO CASE</text>
+    </g>
+  </g>
+  <g>
+    <rect x="978" y="102" width="198" height="82" rx="12" class="card k-core"/>
+    <g class="anim gD">
+      <rect x="973" y="97" width="208" height="92" rx="16" fill="none" stroke="#ECB159" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="978" y="102" width="198" height="82" rx="12" fill="none" stroke="#ECB159" stroke-width="2.5"/>
+    </g>
+    <text x="992" y="130" class="node-title-sm">Navigator._CurrentViewModel</text>
+    <text x="992" y="149" class="node-sub">state/Navigator/Navigator.cs</text>
+    <text x="992" y="164" class="node-sub">raises CurrentViewModel</text>
+    <rect x="1122" y="93" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="1145" y="105" class="badge">IDLE</text>
+    <g class="anim gD">
+      <rect x="1106" y="93" width="62" height="18" rx="9" fill="#2B2314" stroke="#ECB159" stroke-width="1"/>
+      <text x="1137" y="105" class="badge badge-amber">UPDATED</text>
+    </g>
+  </g>
+
+  <!-- Nodes: Row 2 -->
+  <g>
+    <rect x="24" y="238" width="190" height="82" rx="12" class="card k-infra"/>
+    <g class="anim gEerr">
+      <rect x="19" y="233" width="200" height="92" rx="16" fill="none" stroke="#FF6B6B" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="24" y="238" width="190" height="82" rx="12" fill="none" stroke="#FF6B6B" stroke-width="2.5"/>
+    </g>
+    <g class="anim gEok">
+      <rect x="19" y="233" width="200" height="92" rx="16" fill="none" stroke="#51CF66" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="24" y="238" width="190" height="82" rx="12" fill="none" stroke="#51CF66" stroke-width="2.5"/>
+    </g>
+    <text x="38" y="266" class="node-title">Dispatcher Hooks</text>
+    <text x="38" y="285" class="node-sub">AppDomain · Dispatcher</text>
+    <text x="38" y="300" class="node-sub-sm">UnhandledException += …</text>
+    <rect x="160" y="229" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="183" y="241" class="badge">IDLE</text>
+    <g class="anim gEerr">
+      <rect x="134" y="229" width="72" height="18" rx="9" fill="#2B1416" stroke="#FF6B6B" stroke-width="1"/>
+      <text x="170" y="241" class="badge badge-err">EXCEPTION</text>
+    </g>
+    <g class="anim gEok">
+      <rect x="134" y="229" width="72" height="18" rx="9" fill="#12281A" stroke="#51CF66" stroke-width="1"/>
+      <text x="170" y="241" class="badge badge-green">RECOVERED</text>
+    </g>
+  </g>
+  <g>
+    <rect x="330" y="238" width="236" height="82" rx="12" class="card k-data"/>
+    <g class="anim gF1">
+      <rect x="325" y="233" width="246" height="92" rx="16" fill="none" stroke="#ECB159" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="330" y="238" width="236" height="82" rx="12" fill="none" stroke="#ECB159" stroke-width="2.5"/>
+    </g>
+    <g class="anim gF2">
+      <rect x="325" y="233" width="246" height="92" rx="16" fill="none" stroke="#51CF66" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="330" y="238" width="236" height="82" rx="12" fill="none" stroke="#51CF66" stroke-width="2.5"/>
+    </g>
+    <text x="344" y="266" class="node-title">Singleton ViewModel Cache</text>
+    <text x="344" y="285" class="node-sub">DTCViewModel.GetInstance()</text>
+    <text x="344" y="300" class="node-sub-sm">LoginViewModel · solutionsViewModel</text>
+    <rect x="512" y="229" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="535" y="241" class="badge">IDLE</text>
+    <g class="anim gF1">
+      <rect x="492" y="229" width="66" height="18" rx="9" fill="#2B2314" stroke="#ECB159" stroke-width="1"/>
+      <text x="525" y="241" class="badge badge-amber">ALLOC #1</text>
+    </g>
+    <g class="anim gF2">
+      <rect x="490" y="229" width="68" height="18" rx="9" fill="#12281A" stroke="#51CF66" stroke-width="1"/>
+      <text x="524" y="241" class="badge badge-green">↺ REUSED</text>
+    </g>
+  </g>
+  <g>
+    <rect x="690" y="246" width="184" height="66" rx="14" class="card k-decision"/>
+    <g class="anim gG">
+      <rect x="685" y="241" width="194" height="76" rx="16" fill="none" stroke="#FFA94D" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="690" y="246" width="184" height="66" rx="14" fill="none" stroke="#FFA94D" stroke-width="2.5"/>
+    </g>
+    <text x="704" y="274" class="node-title">Silent no-op</text>
+    <text x="704" y="294" class="node-sub-sm">no case → UI unchanged</text>
+    <rect x="820" y="237" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="843" y="249" class="badge">IDLE</text>
+    <g class="anim gG">
+      <rect x="804" y="237" width="62" height="18" rx="9" fill="#2B1E10" stroke="#FFA94D" stroke-width="1"/>
+      <text x="835" y="249" class="badge badge-warn">NO CASE</text>
+    </g>
+  </g>
+  <g>
+    <rect x="978" y="238" width="198" height="82" rx="12" class="card k-ui"/>
+    <g class="anim gH">
+      <rect x="973" y="233" width="208" height="92" rx="16" fill="none" stroke="#ECB159" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="978" y="238" width="198" height="82" rx="12" fill="none" stroke="#ECB159" stroke-width="2.5"/>
+    </g>
+    <text x="992" y="266" class="node-title">App.xaml DataTemplate</text>
+    <text x="992" y="285" class="node-sub-sm">DataType={x:Type DTCViewModel}</text>
+    <text x="992" y="300" class="node-sub">→ Views/DTC.xaml</text>
+    <rect x="1122" y="229" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="1145" y="241" class="badge">IDLE</text>
+    <g class="anim gH">
+      <rect x="1100" y="229" width="68" height="18" rx="9" fill="#2B2314" stroke="#ECB159" stroke-width="1"/>
+      <text x="1134" y="241" class="badge badge-amber">RESOLVED</text>
+    </g>
+  </g>
+
+  <!-- Nodes: Row 3 -->
+  <g>
+    <rect x="24" y="376" width="190" height="80" rx="12" class="card k-core"/>
+    <g class="anim gI1">
+      <rect x="19" y="371" width="200" height="90" rx="16" fill="none" stroke="#ECB159" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="24" y="376" width="190" height="80" rx="12" fill="none" stroke="#ECB159" stroke-width="2.5"/>
+    </g>
+    <g class="anim gI2">
+      <rect x="19" y="371" width="200" height="90" rx="16" fill="none" stroke="#51CF66" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="24" y="376" width="190" height="80" rx="12" fill="none" stroke="#51CF66" stroke-width="2.5"/>
+    </g>
+    <text x="38" y="404" class="node-title">HandleException(e)</text>
+    <text x="38" y="423" class="node-sub">MessageBox.Show(</text>
+    <text x="38" y="438" class="node-sub-sm">"An error occurred: …")</text>
+    <rect x="160" y="367" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="183" y="379" class="badge">IDLE</text>
+    <g class="anim gI1">
+      <rect x="140" y="367" width="66" height="18" rx="9" fill="#2B2314" stroke="#ECB159" stroke-width="1"/>
+      <text x="173" y="379" class="badge badge-amber">HANDLING</text>
+    </g>
+    <g class="anim gI2">
+      <rect x="134" y="367" width="72" height="18" rx="9" fill="#12281A" stroke="#51CF66" stroke-width="1"/>
+      <text x="170" y="379" class="badge badge-green">HANDLED ✓</text>
+    </g>
+  </g>
+  <g>
+    <rect x="978" y="376" width="198" height="80" rx="12" class="card k-ui"/>
+    <g class="anim gJ">
+      <rect x="973" y="371" width="208" height="90" rx="16" fill="none" stroke="#51CF66" stroke-opacity=".18" stroke-width="8"/>
+      <rect x="978" y="376" width="198" height="80" rx="12" fill="none" stroke="#51CF66" stroke-width="2.5"/>
+    </g>
+    <text x="992" y="404" class="node-title">Rendered View</text>
+    <text x="992" y="423" class="node-sub">DTC / Solutions / LogIN</text>
+    <text x="992" y="438" class="node-sub">UserControl host</text>
+    <rect x="1122" y="367" width="46" height="18" rx="9" fill="#1D1D4F" stroke="#3A3A7A" stroke-width="1"/>
+    <text x="1145" y="379" class="badge">IDLE</text>
+    <g class="anim gJ">
+      <rect x="1100" y="367" width="68" height="18" rx="9" fill="#12281A" stroke="#51CF66" stroke-width="1"/>
+      <text x="1134" y="379" class="badge badge-green">RENDERED</text>
+    </g>
+  </g>
+
+  <!-- Animated packets -->
+  <circle class="pkt d02" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.0111;0.0667;1"><mpath href="#e-click"/></animateMotion></circle>
+  <circle class="pkt d12" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.0667;0.1222;1"><mpath href="#e-exec"/></animateMotion></circle>
+  <circle class="pkt d22" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.1222;0.1778;1"><mpath href="#e-get"/></animateMotion></circle>
+  <circle class="pkt d32" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.1778;0.2333;1"><mpath href="#e-assign"/></animateMotion></circle>
+  <circle class="pkt d44" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.2444;0.3;1"><mpath href="#e-notify"/></animateMotion></circle>
+  <circle class="pkt d54" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.3;0.3556;1"><mpath href="#e-render"/></animateMotion></circle>
+  <circle class="pkt pkt-ok d72" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.4;0.4556;1"><mpath href="#e-click"/></animateMotion></circle>
+  <circle class="pkt pkt-ok d80" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.4444;0.5;1"><mpath href="#e-exec"/></animateMotion></circle>
+  <circle class="pkt pkt-ok d88" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.4889;0.5444;1"><mpath href="#e-get"/></animateMotion></circle>
+  <circle class="pkt pkt-ok d96" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.5333;0.5889;1"><mpath href="#e-assign"/></animateMotion></circle>
+  <circle class="pkt pkt-ok d104" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.5778;0.6333;1"><mpath href="#e-notify"/></animateMotion></circle>
+  <circle class="pkt pkt-ok d111" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6167;0.6722;1"><mpath href="#e-render"/></animateMotion></circle>
+  <circle class="pkt pkt-warn d121" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6722;0.7278;1"><mpath href="#e-click"/></animateMotion></circle>
+  <circle class="pkt pkt-warn d130" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.7222;0.7778;1"><mpath href="#e-exec"/></animateMotion></circle>
+  <circle class="pkt pkt-warn d139" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.7722;0.8278;1"><mpath href="#e-noop"/></animateMotion></circle>
+  <circle class="pkt pkt-err d150" r="4.5" cx="0" cy="0"><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.8333;0.8889;1"><mpath href="#e-hook"/></animateMotion></circle>
+
+  <!-- Legend -->
+  <circle cx="30" cy="478" r="4" fill="#4DABF7"/><text x="40" y="481.5" class="legend-text">UI / Client</text>
+  <circle cx="146" cy="478" r="4" fill="#B197FC"/><text x="156" y="481.5" class="legend-text">Core / Service</text>
+  <circle cx="266" cy="478" r="4" fill="#FFA94D"/><text x="276" y="481.5" class="legend-text">Data / Cache</text>
+  <circle cx="376" cy="478" r="4" fill="#FF6B6B"/><text x="386" y="481.5" class="legend-text">Decision / Error</text>
+  <circle cx="506" cy="478" r="4" fill="#868E96"/><text x="516" y="481.5" class="legend-text">Infra / Scaffold</text>
+  <circle cx="636" cy="478" r="4" fill="#ECB159"/><text x="646" y="481.5" class="legend-text">Active edge</text>
+  <text x="1160" y="481.5" class="legend-text" text-anchor="end">3 of 7 ViewType values handled · 5 projects in Client.sln</text>
+
+  <!-- Scaffolded net6.0 layer band -->
+  <rect x="24" y="500" width="1152" height="72" rx="14" fill="#14143F" fill-opacity=".35" stroke="#4A4A86" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="40" y="517" class="stub-label">SCAFFOLDED net6.0 LAYER · NOT REFERENCED BY Client.WPF · ILLUSTRATIVE ONLY</text>
+  <g>
+    <rect x="38" y="526" width="272" height="36" rx="10" class="stub-box"/>
+    <text x="50" y="540" class="stub-title">Client.Domain</text>
+    <text x="50" y="553" class="stub-sub">Models + ITool stub (Account, Monitor, Solution)</text>
+  </g>
+  <g>
+    <rect x="320" y="526" width="272" height="36" rx="10" class="stub-box"/>
+    <text x="332" y="540" class="stub-title">Client.API</text>
+    <text x="332" y="553" class="stub-sub">Services/API stub (empty)</text>
+  </g>
+  <g>
+    <rect x="602" y="526" width="272" height="36" rx="10" class="stub-box"/>
+    <text x="614" y="540" class="stub-title">Client.DTC</text>
+    <text x="614" y="553" class="stub-sub">Services/Tool stub (empty)</text>
+  </g>
+  <g>
+    <rect x="884" y="526" width="272" height="36" rx="10" class="stub-box"/>
+    <text x="896" y="540" class="stub-title">Client.Solutions</text>
+    <text x="896" y="553" class="stub-sub">Tool stub · namespace Client.DTC mismatch</text>
+  </g>
+
+  <!-- Timeline & event log -->
+  <rect x="24" y="584" width="1152" height="6" rx="3" fill="#1A1A4A" stroke="#26265E" stroke-width="1"/>
+  <rect class="progress-fill" x="24" y="584" width="1152" height="6" rx="3" fill="#ECB159"/>
+  <line x1="472" y1="580" x2="472" y2="594" stroke="#3A3A7A" stroke-width="1.5"/>
+  <line x1="792" y1="580" x2="792" y2="594" stroke="#3A3A7A" stroke-width="1.5"/>
+  <text x="24" y="603" class="tick">0s</text>
+  <text x="472" y="603" class="tick" text-anchor="middle">7s</text>
+  <text x="792" y="603" class="tick" text-anchor="middle">12s</text>
+  <text x="1176" y="603" class="tick" text-anchor="end">18s</text>
+  <rect x="24" y="610" width="1152" height="84" rx="14" fill="#0E0E2E" stroke="#26265E" stroke-width="1"/>
+  <text x="40" y="627" class="log-head">LIVE EVENT LOG</text>
+  <text x="1162" y="627" class="log-head" text-anchor="end">18s SEAMLESS LOOP · AUTO-REPLAY</text>
+  <g class="actlog actlog1">
+    <text x="40" y="650" class="log-line">t+0.0s  NavigationBar.click('DTC') → CommandParameter = ViewType.DTC → UpadteCurrentViewModelCommand.Execute(parameter)</text>
+    <text x="40" y="670" class="log-line log-ok">t+2.2s  switch case DTC → DTCViewModel.GetInstance() allocates #1 → Navigator.CurrentViewModel → PropertyChanged → App.xaml DataTemplate → Views/DTC.xaml ✓</text>
+  </g>
+  <g class="actlog actlog2">
+    <text x="40" y="650" class="log-line log-ok">t+7.0s  Burst: ViewType.Solution → ViewType.Login → ViewType.DTC — GetInstance() returns cached singletons (no new allocations)</text>
+    <text x="40" y="670" class="log-line log-ok">t+9.6s  Singleton cache ↺ reused · DTCViewModel / solutionsViewModel / LoginViewModel keep view state → Navigator → DataTemplate re-renders ✓</text>
+  </g>
+  <g class="actlog actlog3">
+    <text x="40" y="650" class="log-line log-warn">t+12.1s NavigationBar.click('2D View') → ViewType.Plot → switch has no case → silent no-op (UI unchanged)</text>
+    <text x="40" y="670" class="log-line log-err">t+15.0s DispatcherUnhandledException → HandleException(e) → MessageBox.Show('An error occurred: …') → e.Handled = true ✓ recovered</text>
+  </g>
+  <text x="24" y="712" class="footer">Honest framing: MainWindow mounts SideTab only at HEAD — NavigationBar &amp; content host are shown as wired in code. Client.Domain / API / DTC / Solutions are empty net6.0 stubs.</text>
+</svg>

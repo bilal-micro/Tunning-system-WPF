@@ -11,6 +11,10 @@
 
 > **Honest status:** this is an early-stage architectural prototype. The active `.NET Framework 4.8` WPF shell demos MVVM command navigation, MaterialDesign dark theming, `DataTemplate` view resolution, and global exception handling. The four `net6.0` class libraries are **scaffolded stubs** and are not yet referenced by `Client.WPF`. No ECU binary parser, database, HTTP client, or authentication logic is implemented yet — see [Current Status](#current-status) and [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md).
 
+![File Express — Live MVVM Architecture Simulation](docs/assets/flow-simulation.svg)
+
+*Zero-download animated SVG preview (18s seamless loop) of the real navigation, singleton reuse, and failure/recovery wiring. For interactive Play/Pause and scenario stepping, open [`showcase/demo.html`](showcase/demo.html).*
+
 ---
 
 ## The Problem & Architectural Approach
@@ -151,7 +155,7 @@ Tunning-system-WPF/
 ├── packages/                      # Committed NuGet restore output (MaterialDesign 4.9.0)
 ├── vag_bosch_edc17c74_...bin      # 4 MiB sample firmware dump (see pre-publish audit)
 ├── showcase/                      # demo.html, FlowSimulator.tsx, portfolio-meta.json
-└── docs/                          # PROJECT_CONTEXT.md, context/, flows/, PRE_PUBLISH_AUDIT.md
+└── docs/                          # PROJECT_CONTEXT.md, context/, flows/, assets/flow-simulation.svg, PRE_PUBLISH_AUDIT.md
 ```
 
 > Build artifacts (`.vs/`, `*/obj/`, `*/bin/`, `Client.WPF.csproj.user`) are currently tracked in Git. See [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md) for remediation.
@@ -181,14 +185,10 @@ msbuild Client.sln /p:Configuration=Debug
 
 ## Visual Demos
 
-- **`showcase/demo.html`** — zero-dependency single-file dark-mode simulator of the real architecture: standard navigation flow, singleton burst/reuse, and failure/recovery (unhandled `ViewType` fallthrough + dispatcher exception). Open directly in any browser.
+- **`docs/assets/flow-simulation.svg`** — self-contained animated SVG (embedded above) of the real architecture: standard navigation flow, singleton cache reuse, and failure/recovery. Pure SVG/CSS/SMIL — no scripts, downloads, or build step; includes a static fallback for `prefers-reduced-motion`.
+- **`showcase/demo.html`** — zero-dependency single-file dark-mode simulator of the same architecture with interactive **Play/Pause** and step-through controls. Open directly in any browser.
 - **`showcase/FlowSimulator.tsx`** — React + TypeScript + Tailwind port of the same simulator, ready to drop into [belal-hassan.com](https://belal-hassan.com).
 - **`docs/flows/*.excalidraw`** — three Excalidraw v2 diagrams (system architecture, navigation lifecycle, exception/state flow). Open at [excalidraw.com](https://excalidraw.com) or with the VS Code Excalidraw extension; see [`docs/flows/README.md`](docs/flows/README.md).
-- **GIF preview:** record a screen capture of `showcase/demo.html` and drop it at `docs/assets/demo.gif` to embed it here.
-
-```markdown
-![Flow simulator preview](docs/assets/demo.gif)
-```
 
 ---
 

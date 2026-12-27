@@ -1,7 +1,13 @@
 # Pre-Publish Audit — Tunning-system-WPF
 
-Audited at `main` @ `bbf46e3` (clean working tree, 270 tracked files, 7 commits).
-This report is **read-only**: no repository files were modified. Commands shown are for you to run manually.
+Audited at pre-rewrite `main` @ `bbf46e3` (clean working tree, 270 tracked files, 7 commits). SHAs below refer to the pre-rewrite history.
+This report was originally **read-only**; remediation status on 2026-12-27 is recorded below.
+
+> ### Remediation status (2026-12-27)
+> - The 4 MiB firmware dump `vag_bosch_edc17c74_...bin` was removed from the working tree, tracked files, and **all git history** via `git filter-repo`.
+> - `.gitignore` was added and all **197** tracked build/IDE/NuGet artifacts were untracked (the prior `196` subtotal omitted `Client.WPF/.vs/`).
+> - `.vs/`, `Client.WPF/.vs/`, `*/obj/`, `*/bin/`, `packages/`, and `Client.WPF/Client.WPF.csproj.user` were also purged from history, eliminating personal-path leaks; repo pack size dropped from ~21.6 MiB to ~133 KiB.
+> - `Client.WPF/packages.config` remains tracked for NuGet restore. History force-push remains a manual step (`git push --force-with-lease origin main`).
 
 ---
 
@@ -11,7 +17,7 @@ This report is **read-only**: no repository files were modified. Commands shown 
 | --- | --- | --- |
 | High | 4.0 MiB ECU firmware binary committed at repo root | Remove from tree **and** history |
 | High | Personal username `Belal` path and local drive paths in tracked files | Purge tracked `obj/` / `.vs/` and rewrite if desired |
-| Medium | Missing `.gitignore`; 196 build/IDE artifacts tracked (`.vs`, `obj`, `bin`, `packages`) | Add `.gitignore`, untrack artifacts |
+| Medium | Missing `.gitignore`; 197 build/IDE artifacts tracked (`.vs`, `obj`, `bin`, `packages`) | Add `.gitignore`, untrack artifacts |
 | Low | Brand/placeholder strings and unverified asset licensing | Confirm ownership / clean up in future code commit |
 | Clean | No secrets, API keys, private IPs, or env var reads found | None |
 
@@ -47,7 +53,7 @@ Verified via `git grep`:
 
 ---
 
-## 3. Medium — Missing `.gitignore` & 196 Tracked Build/IDE Artifacts
+## 3. Medium — Missing `.gitignore` & 197 Tracked Build/IDE Artifacts
 
 No `.gitignore` exists at repo root. Current tracked breakdown (270 files):
 
@@ -58,7 +64,8 @@ No `.gitignore` exists at repo root. Current tracked breakdown (270 files):
 | `*/bin/*` | 14 (contains `Client.WPF.exe`, `.pdb`, `.dll`) |
 | `packages/` (committed NuGet restore folder) | 61 |
 | `Client.WPF/Client.WPF.csproj.user` | 1 |
-| **Subtotal avoidable** | **196** (sum of rows; some overlap with path-leak count above) |
+| `Client.WPF/.vs/` | 1 |
+| **Subtotal avoidable** | **197** (sum of rows; some overlap with path-leak count above) |
 
 **Manual remediation — suggested root `.gitignore`:**
 ```gitignore
