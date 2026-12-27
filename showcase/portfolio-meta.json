@@ -1,36 +1,45 @@
 {
   "title": "Tunning-system-WPF — File Express",
-  "tagline": "A layered MVVM WPF desktop prototype for automotive ECU calibration workflows.",
-  "githubDescription": "MVVM WPF desktop prototype for ECU tuning workflows: command navigation, singleton ViewModels, MaterialDesign dark shell, layered solution scaffold.",
+  "tagline": "Offline-first WPF desktop prototype for automotive ECU calibration workflows with a profile-driven DTC binary engine.",
+  "githubDescription": "Offline-first WPF (net48) ECU tuning prototype: MaterialDesign MVVM shell, working DTC Viewer, multi-target net48/net6.0 libraries, hardened XML vendor profiles, fail-closed binary DTC patcher with standard checksums, and 61 xUnit tests.",
   "githubTopics": [
     "wpf",
     "csharp",
     "dotnet",
+    "net48",
+    "net6",
     "mvvm",
     "material-design",
     "automotive",
     "ecu-tuning",
-    "desktop-app",
-    "architecture-prototype"
+    "dtc",
+    "binary-parsing",
+    "checksum",
+    "xunit",
+    "desktop-app"
   ],
-  "problem": "ECU calibration tools mix binary/map inspection, DTC diagnostics, tuning solutions, and account/API access. Keeping all of that in one WPF code-behind project makes iteration slow and couples UI to future backend concerns.",
-  "solution": "A five-project Visual Studio solution that isolates the .NET Framework 4.8 WPF shell (Client.WPF) from planned net6.0 Domain, API, DTC, and Solutions libraries, with an MVVM navigation kernel: Navigator state, a command mapping ViewType enum values to lazy singleton ViewModels, DataTemplate-based view resolution, and dual-channel global exception handling.",
+  "problem": "ECU calibration tools mix binary inspection, DTC diagnostics, tuning solutions, and account/API access. Keeping all of that in one WPF code-behind project couples the UI to binary parsing and backend concerns, and shipping OEM offsets or proprietary checksum formulas creates licensing and safety risk.",
+  "solution": "A six-project layered solution: a .NET Framework 4.8 WPF shell (Client.WPF) with MVVM navigation and a wired DTC Viewer; multi-target net48/net6.0 libraries (Client.Domain, Client.DTC, Client.Solutions, Client.API); and a net6.0 xUnit suite (Client.Tests). Client.DTC parses profile-defined binaries, loads external XML profiles through an XXE-hardened strict reader, patches switch/mask bytes fail-closed, and recalculates standard parameterized checksums with atomic output.",
   "architectureHighlights": [
-    "Command-driven MVVM navigation via NavigationBar -> UpadteCurrentViewModelCommand -> Navigator._CurrentViewModel",
-    "Lazy singleton ViewModels (DTCViewModel, LoginViewModel, solutionsViewModel) with GetInstance() caching",
-    "DataTemplate-based ViewModel-to-View resolution declared in App.xaml",
-    "Dual global exception hooks (DispatcherUnhandledException + AppDomain.UnhandledException) funneling into HandleException",
-    "MaterialDesignThemes 4.9.0 dark theme and implicit control styles at application scope",
-    "Clearly bounded 5-project solution split with scaffolded net6.0 libraries not yet referenced by the WPF shell"
+    "MaterialDesign dark WPF shell with Navigator.CurrentViewModel, UpadteCurrentViewModelCommand, DataTemplates, and logo fallback for unimplemented views",
+    "Working DTC Viewer (DTC.xaml + virtualized DTCTable.xaml + DTCViewModel) wired to Client.DTC.Services.Tool and EcuBinaryParser",
+    "Multi-target net48;net6.0 libraries referenced from the net48 WPF project via SetTargetFramework=net48",
+    "Profile-driven parsing: VendorProfileMatcher, EcuBinaryParser (streaming SHA-256 + 64 KiB prefix), DtcTableBinaryParser, DtcBinaryDecoder",
+    "Hardened external XML profile loading: DtdProcessing.Prohibit, XmlResolver=null, 1 MiB cap, 8 MiB doc cap, 1024 entity cap, optional SHA-256, strict validator",
+    "Fail-closed BinaryDtcPatcher with dry-run, original-state/checksum verification, .bak backup, atomic temp-file replace, and standard Sum/Xor/CRC checksum calculator",
+    "Dual-channel global exception handling (DispatcherUnhandledException + AppDomain.UnhandledException)",
+    "61 xUnit [Fact] tests across 7 files and a windows-latest GitHub Actions CI workflow"
   ],
   "techStack": [
     "C#",
     "WPF (XAML)",
     ".NET Framework 4.8",
-    ".NET 6.0 (scaffolded libraries)",
+    ".NET 6.0",
     "MaterialDesignThemes 4.9.0",
     "MaterialDesignColors 2.1.4",
     "Microsoft.Xaml.Behaviors.Wpf 1.1.39",
+    "xUnit 2.4.2",
+    "GitHub Actions",
     "Visual Studio 2022 / MSBuild"
   ]
 }

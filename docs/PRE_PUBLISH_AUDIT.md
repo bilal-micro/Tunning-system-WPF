@@ -8,6 +8,7 @@ This report was originally **read-only**; remediation status on 2026-12-27 is re
 > - `.gitignore` was added and all **197** tracked build/IDE/NuGet artifacts were untracked (the prior `196` subtotal omitted `Client.WPF/.vs/`).
 > - `.vs/`, `Client.WPF/.vs/`, `*/obj/`, `*/bin/`, `packages/`, and `Client.WPF/Client.WPF.csproj.user` were also purged from history, eliminating personal-path leaks; repo pack size dropped from ~21.6 MiB to ~133 KiB.
 > - `Client.WPF/packages.config` remains tracked for NuGet restore. History force-push remains a manual step (`git push --force-with-lease origin main`).
+> - Subsequent feature commits (`a86bc42` → `e3fd4e0`) multi-targeted the libraries `net48;net6.0`, referenced them from `Client.WPF`, wired the DTC Viewer, added the profile/XML/patcher engine, `Client.Tests`, and CI. Section 6 below records the original pre-rewrite observations for historical reference.
 
 ---
 
@@ -115,7 +116,7 @@ git commit -m "chore: stop tracking build artifacts and add .gitignore"
 
 ---
 
-## 6. Code Hygiene Observations (informational, read-only)
+## 6. Code Hygiene Observations (historical, pre-rewrite `bbf46e3`)
 
 - Typo identifiers: `UpadteCurrentViewModelCommand`, `UpadteCurrentViwModelCommand` (`INavigator.cs`), `solutionsViewModel` (lowercase class), `exite.png`.
 - Target framework split: `Client.WPF` is `net48` (`TargetFrameworkVersion v4.8`) while the four libraries are SDK-style `net6.0`; `Client.WPF.csproj` has **no `<ProjectReference>`** to any of them, so they do not link/compile into the app.

@@ -1,208 +1,201 @@
-# Tunning-system-WPF — File Express
+# File Express — Tunning-system-WPF
 
-**An automotive ECU calibration desktop client prototype exploring a layered, MVVM WPF architecture for DTC lookup, tuning solutions, and hex / 2D / 3D map views.**
+A layered, offline-first Windows desktop prototype for automotive ECU calibration workflows: a MaterialDesign WPF shell with a working DTC Viewer backed by a profile-driven binary parsing, XML profile loading, patching, and checksum engine.
 
-[![.NET Framework](https://img.shields.io/badge/.NET_Framework-4.8-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![WPF](https://img.shields.io/badge/UI-WPF-512BD4?logo=windows&logoColor=white)](https://learn.microsoft.com/dotnet/desktop/wpf/)
-[![.NET 6.0](https://img.shields.io/badge/Libraries-net48%3Bnet6.0-512BD4?logo=dotnet&logoColor=white)](#solution-topology)
-[![MaterialDesignThemes](https://img.shields.io/badge/MaterialDesignThemes-4.9.0-1976D2)](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit)
-[![Visual Studio](https://img.shields.io/badge/Visual_Studio-2022-5C2D91?logo=visualstudio&logoColor=white)](https://visualstudio.microsoft.com/)
-[![Status](https://img.shields.io/badge/status-paused_backend_%C2%B7_external_profiles_%2B_opt--in_patcher-orange)](#current-status)
+[![.NET Framework 4.8](https://img.shields.io/badge/UI-.NET_Framework_4.8-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Libraries net48;net6.0](https://img.shields.io/badge/Libraries-net48%3Bnet6.0-512BD4?logo=dotnet&logoColor=white)](#architecture--solution-map)
+[![xUnit](https://img.shields.io/badge/Tests-xUnit-512BD4)](#quick-start)
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-2f9e44)](.github/workflows/ci.yml)
 
-> **Honest status:** the backend is **paused at the offline stub layer — no real backend is planned.** The `.NET Framework 4.8` WPF shell demos MVVM command navigation, MaterialDesign dark theming, `DataTemplate` view resolution, and global exception handling. The four class libraries (`Client.Domain`, `Client.DTC`, `Client.Solutions`, `Client.API`) are multi-targeted `net48;net6.0`, referenced by `Client.WPF`, and contain **deterministic offline stubs** (hash/prefix ECU parser, 3-row DTC stub table, 5-item solutions catalog, offline API client) with **no network calls, database, authentication, or bundled OEM map/offset/checksum logic**. `Client.DTC` additionally ships a **`net48`-safe, profile-driven ECU binary engine**: callers supply verified `EcuVendorProfile` definitions via `IEcuVendorProfileProvider` (the default registry is empty and no OEM addresses are bundled), the **XXE-hardened `ExternalVendorProfileLoader`** validates external XML profile files (size cap, optional SHA-256, duplicate/invalid rejection; no OEM data or proprietary formulas bundled), unprofiled files still fall back to the read-only stub table, and the **opt-in `BinaryDtcPatcher`** rewrites declared switch/mask table bytes then recalculates profile-declared standard checksums (`Sum8/16/32`, `Xor8/16/32`, parameterized `Crc16`/`Crc32`) with fail-closed guards, dry-run preview, atomic output, and backup on explicit in-place overwrite. The WPF ViewModels remain minimal singletons and are not wired to the stub services (a UI handoff prompt plan is prepared under `Plans/Logic/`). See [Current Status](#current-status) and [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md).
+> **Scope:** offline desktop prototype only. No remote backend, OEM map addresses, bundled vendor profiles, or proprietary checksum formulas are included. Binary parsing and patching run strictly on caller-supplied profiles and standard parameterized algorithms.
 
-![File Express — Live MVVM Architecture Simulation](docs/assets/flow-simulation.svg)
+## What Actually Works Today
 
-*Zero-download animated SVG preview (18s seamless loop) of the real navigation, singleton reuse, and failure/recovery wiring. For interactive Play/Pause and scenario stepping, open [`showcase/demo.html`](showcase/demo.html).*
+### Working (UI + Logic)
 
----
+- **WPF shell** — `MainWindow` mounts `SideTab`, `NavigationBar`, and a `ContentControl` content host with a logo fallback when `CurrentViewModel == null`; `App.xaml` supplies the MaterialDesign dark theme and `DataTemplate` mappings; `App.xaml.cs` installs dual global exception hooks.
+- **Full DTC Viewer** — `DTC.xaml` + virtualized `DTCTable.xaml` + `DTCViewModel` are wired to `IDtcService` (`Client.DTC.Services.Tool`) and `IEcuFileParser` (`EcuBinaryParser`). It supports file loading via `OpenFileDialog`, deterministic stub preview, profile metadata card, summary counters, row selection inspector, and per-row `Enabled` toggling.
+- **Navigation kernel** — `Navigator.CurrentViewModel` (with a `ReferenceEquals` guard and a single cached command instance), `UpadteCurrentViewModelCommand`, and lazy singleton ViewModels (`DTCViewModel`, `LoginViewModel`, `solutionsViewModel`).
 
-## The Problem & Architectural Approach
+### Working (Library + xUnit Tested, Not Yet Wired to UI)
 
-Tuning workflows mix several distinct concerns: flash/binary inspection (hex, 2D, 3D maps), fault-code diagnostics (DTC), tuning-solution catalogues, and account/API access. Bundling those into one WPF code-behind project makes later iteration expensive.
+- **`Client.DTC` profile engine** — `ExternalVendorProfileLoader`, `XmlVendorProfileReader`, `EcuVendorProfileValidator`, `VendorProfileMatcher`, `EcuBinaryParser`, `DtcTableBinaryParser`, `DtcBinaryDecoder`, `BinaryDtcPatcher`, `ChecksumCalculator`, and `AtomicFileWriter`.
+- **`Client.Solutions`** — deterministic 5-item catalog stub (`STAGE1`, `STAGE2`, `REVLIMIT`, `SPEEDLIMIT`, `IDLE`) with preview/apply `Monitor` results.
+- **`Client.API`** — offline `IApiClient` stub (no network calls; returns deterministic account/job responses).
+- **`Client.Tests`** — 7 xUnit files containing 61 `[Fact]` tests covering ECU/DTC parsing, vendor profile parsing/matching/XML loading, checksums, binary patching, Solutions, and API stubs.
 
-This repository prototypes a **six-project layered solution** that keeps the WPF UI shell (`Client.WPF`) isolated from the domain/service layers (`Client.Domain`, `Client.API`, `Client.DTC`, `Client.Solutions`) plus xUnit tests (`Client.Tests`), and wires rendering through an **MVVM navigation kernel**:
+### Placeholder / Out of Scope
 
-- `Navigator` owns a `CurrentViewModel` and exposes an `ICommand`.
-- `UpadteCurrentViewModelCommand` maps a `ViewType` enum to a lazily-created singleton ViewModel (or `null` fallback for views without a template).
-- WPF `DataTemplate`s in `App.xaml` resolve the matching view (`DTCViewModel → DTC`, `LoginViewModel → LogIN`, `solutionsViewModel → Solutions`).
-- Two global exception hooks (`DispatcherUnhandledException`, `AppDomain.UnhandledException`) funnel errors into `HandleException`.
+- `LogIN.xaml` / `LoginViewModel` and `Solutions.xaml` / `SolutionTable.xaml` / `solutionsViewModel` are empty or minimal singletons.
+- `SideTab.xaml` still shows static mock fields (`Hardware : 125545454554`, `MAP PACK PLS`, `ORIGINAUN`).
+- `New`, `HEXView`, `Plot` (2D), `Map`, `Website`, and `View3D` navigation values reset `CurrentViewModel` to `null` (logo fallback); no 2D/3D map or hex views exist yet.
+- Real HTTP backend, authentication, persistence, and bundled OEM profiles are not implemented.
 
-**Framework bridge:** all four class libraries multi-target `net48;net6.0`, and `Client.WPF` (`net48`) references them with `<ProjectReference>` + `<SetTargetFramework>TargetFramework=net48</SetTargetFramework>`, so they compile into the WPF app.
-
----
-
-## Solution Topology
+## Architecture & Solution Map
 
 ```mermaid
 flowchart TB
-    subgraph APP["Client.WPF — .NET Framework 4.8 · ACTIVE"]
-        APPC["App.xaml.cs\nOnStartup + exception hooks"]
-        MW["Views/MainWindow.xaml\nColumn 0: SideTab / Column 1: NavigationBar + content host"]
-        NAV["Controls/NavigationBar.xaml"]
-        CMD["Commands/\nUpadteCurrentViewModelCommand"]
-        NST["state/Navigator/\nNavigator + INavigator"]
-        VM["ViewModels\nDTC · Login · solutions singletons"]
-        DTP["App.xaml DataTemplates\nVM → View"]
-        NAV -->|"CommandParameter: ViewType"| CMD
-        CMD -->|"_CurrentViewModel ="| NST
-        NST -->|"PropertyChanged"| DTP
-        VM -->|"GetInstance()"| CMD
+    subgraph WPF["Client.WPF — net48 (WinExe)"]
+        APP["App.xaml.cs\nStartup + exception hooks"]
+        MW["MainWindow.xaml\nSideTab + NavigationBar + ContentControl"]
+        NAV["Navigator\nCurrentViewModel + command"]
+        CMD["UpadteCurrentViewModelCommand"]
+        DTCVM["DTCViewModel\nloads/stubs/toggles DTCs"]
+        OTHERVM["LoginViewModel / solutionsViewModel\nminimal singletons"]
+        DTCV["Views/DTC.xaml\n+ Controls/DTCTable.xaml"]
+        APP --> MW
+        MW --> NAV
+        NAV --> CMD
+        CMD --> DTCVM
+        CMD --> OTHERVM
+        DTCVM --> DTCV
     end
 
-    subgraph LIBS["Multi-targeted net48;net6.0 SDK libraries — OFFLINE STUBS (referenced by WPF)"]
-        DOM["Client.Domain\nModels + ITool + contracts"]
-        API["Client.API\nServices/API offline stub"]
-        DTC["Client.DTC\nEcuBinaryParser + Services/Tool stub"]
-        SOL["Client.Solutions\nServices/Tool catalog stub"]
+    subgraph LIBS["Libraries — net48;net6.0 SDK projects"]
+        DOM["Client.Domain\nmodels + service contracts"]
+        DTC["Client.DTC\nEcuBinaryParser + Tool\nprofile engine + patcher"]
+        SOL["Client.Solutions\nTool catalog stub"]
+        API["Client.API\nAPI offline stub"]
     end
 
-    APPC -->|"shows"| MW
-    MW -->|"mounts"| NAV
-    DTP -->|"resolves"| MW
-    APP -->|"ProjectReference (net48)"| DOM
-    APP -->|"ProjectReference (net48)"| API
-    APP -->|"ProjectReference (net48)"| DTC
-    APP -->|"ProjectReference (net48)"| SOL
+    TESTS["Client.Tests — net6.0\n7 files · 61 xUnit facts"]
+    CI[".github/workflows/ci.yml\nwindows-latest · Release build + tests"]
 
-    classDef active fill:#d3f9d8,stroke:#2f9e44,color:#1b3b1f
-    classDef stub fill:#f1f3f5,stroke:#868e96,stroke-dasharray: 5 5,color:#343a40
-    class APPC,MW,NAV,CMD,NST,VM,DTP active
-    class DOM,API,DTC,SOL stub
+    WPF -->|"ProjectReference (net48)"| DOM
+    WPF -->|"ProjectReference (net48)"| DTC
+    WPF -->|"ProjectReference (net48)"| SOL
+    WPF -->|"ProjectReference (net48)"| API
+    DTC --> DOM
+    SOL --> DOM
+    API --> DOM
+    TESTS -->|"net6.0 ProjectReference"| DOM
+    TESTS --> DTC
+    TESTS --> SOL
+    TESTS --> API
+    CI -->|"msbuild Client.sln"| WPF
+    CI -->|"dotnet test"| TESTS
 ```
 
----
+| Project | Target(s) | Key entry symbols | Status |
+| --- | --- | --- | --- |
+| `Client.WPF` | `net48` (`WinExe`) | `App.OnStartup`, `MainWindow`, `Navigator`, `DTCViewModel` | Working shell + DTC Viewer; other views placeholder |
+| `Client.Domain` | `net48;net6.0` | Models (`EcuFileInfo`, `DTCTable`, `EcuVendorProfile`, `DtcPatchOptions`), `IEcuFileParser`, `IDtcService`, `IEcuVendorProfileLoader`, `IDtcBinaryPatcher`, `IChecksumCalculator` | Implemented contracts/models |
+| `Client.DTC` | `net48;net6.0` | `EcuBinaryParser`, `Tool`, `ExternalVendorProfileLoader`, `DtcTableBinaryParser`, `BinaryDtcPatcher`, `ChecksumCalculator` | Implemented + tested (UI uses `Tool` + `EcuBinaryParser`) |
+| `Client.Solutions` | `net48;net6.0` | `Client.Solutions.Services.Tool` | Catalog stub, tested |
+| `Client.API` | `net48;net6.0` | `Client.API.Services.API` | Offline stub, tested |
+| `Client.Tests` | `net6.0` | 7 xUnit test classes / 61 `[Fact]` methods | Passing suite (run locally or via CI) |
 
-## Runtime Navigation & Error Flow
+> Existing identifiers preserve original spelling: `UpadteCurrentViewModelCommand` (class), `UpadteCurrentViwModelCommand` (`INavigator`), and `solutionsViewModel` (class).
 
-```mermaid
-sequenceDiagram
-    participant OS as Windows
-    participant App as App.xaml.cs
-    participant MW as MainWindow
-    participant NB as NavigationBar
-    participant Cmd as UpadteCurrentViewModelCommand
-    participant Nav as Navigator
-    participant VM as Singleton ViewModel
-    participant DT as App.xaml DataTemplate
+## Key Engineering Capabilities
 
-    OS->>App: OnStartup(e)
-    App->>MW: new MainWindow(); window.Show()
-    App->>App: AppDomain.UnhandledException += ...
-    App->>App: DispatcherUnhandledException += ...
-    App->>App: base.OnStartup(e)
-    Note over MW: Column 0 mounts SideTab.<br/>Column 1 mounts NavigationBar + ContentControl host.
-
-    User->>NB: Click DTC / Solutions / Login
-    NB->>Cmd: Execute(ViewType parameter)
-    alt ViewType.DTC
-        Cmd->>VM: DTCViewModel.GetInstance()
-    else ViewType.Solution
-        Cmd->>VM: solutionsViewModel.GetInstance()
-    else ViewType.Login
-        Cmd->>VM: LoginViewModel.GetInstance()
-    else Website / View3D / New / HEXView / Plot / Map
-        Note over Cmd: no template → ViewModel null → fallback logo shown
-    end
-    VM-->>Cmd: cached or new Base instance
-    Cmd->>Nav: _CurrentViewModel = vm
-    Nav->>Nav: OnPropertyChanged("CurrentViewModel")
-    Nav-->>DT: PropertyChanged binding update
-    DT->>DT: DataTemplate resolves DTC / LogIN / Solutions view
-
-    alt Handled UI exception
-        OS->>App: DispatcherUnhandledException
-        App->>App: HandleException(e.Exception)
-        App->>App: MessageBox.Show("An error occurred: ...")
-        App->>App: e.Handled = true
-    else Unhandled domain exception
-        OS->>App: CurrentDomain.UnhandledException
-        App->>App: HandleException(exception) → MessageBox.Show
-    end
-```
-
----
-
-## Engineering Highlights
-
-- **Command-driven MVVM navigation** — `NavigationBar` buttons pass `x:Static ViewType.*` into `UpadteCurrentViwModelCommand`; no code-behind click handlers (`Client.WPF/Controls/NavigationBar.xaml`, `Commands/UpdateCurrentViewModelCommand.cs`).
-- **Lazy singleton ViewModels** — `DTCViewModel.GetInstance()`, `LoginViewModel.GetInstance()`, and `solutionsViewModel.GetInstance()` allocate once and return the cached instance, preserving view state across switches (`Client.WPF/ViewModels/`).
-- **Convention-based view resolution** — `App.xaml` declares `DataTemplate` mappings from ViewModel types to `UserControl` views, so swapping `CurrentViewModel` re-renders automatically (`Client.WPF/App.xaml`).
-- **Dual-channel exception trapping** — both WPF dispatcher exceptions and `AppDomain` unhandled exceptions route to a single `HandleException` message box; dispatcher exceptions are marked handled (`Client.WPF/App.xaml.cs`).
-- **Six-project layered solution** — `Client.sln` separates UI, domain models, API, DTC, Solutions, and xUnit tests; the four libraries multi-target `net48;net6.0` and are referenced by the WPF shell (`Client.sln`); MaterialDesign dark theme merged at application scope (`App.xaml`).
-- **Offline stubs with tests** — `EcuBinaryParser` (SHA-256 + 64 KiB prefix scan), `IDtcService`/`ISolutionService`/`IApiClient` deterministic stubs, and synthetic-byte unit tests in `Client.Tests` (`dotnet test` on any OS).
-- **Profile-driven ECU binary engine (external profiles only)** — `EcuVendorProfile` + `InMemoryVendorProfileProvider` + `VendorProfileMatcher` select a caller-supplied profile (signature mask + optional exact size); `DtcTableBinaryParser` + `DtcBinaryDecoder` read fixed-count or sentinel-terminated code/switch/mask tables using ISO 15031-6 / SAE J2012 decoding with `checked` bounds. `ExternalVendorProfileLoader` + XXE-safe `XmlVendorProfileReader` + shared `EcuVendorProfileValidator` load and validate external XML profiles (1 MiB cap, optional SHA-256, strict unknown element rejection, no bundled OEM addresses). Opt-in `BinaryDtcPatcher` + `ChecksumCalculator` rewrite switch/mask bytes, recalculate profile-declared parameterized standard checksums (`Sum`, `Xor`, `Crc16`, `Crc32`; self-exclusion and ordered chaining), support dry-run previews, write outputs atomically, refuse in-place overwrite by default (`.bak` backup when explicitly enabled), and never bundle proprietary OEM formulas. Zero new NuGet dependencies; CI verifies `net48;net6.0` compilation and tests on `windows-latest` (`.github/workflows/ci.yml`).
-
----
-
-## Annotated Directory Structure
-
-```text
-Tunning-system-WPF/
-├── Client.sln                     # 6 projects, VS 2022 (v17.6), Debug/Release
-├── Client.WPF/                    # ACTIVE WPF shell · net48 (WinExe)
-│   ├── App.xaml / App.xaml.cs     # Theme, DataTemplates, startup + exception hooks
-│   ├── Views/                     # MainWindow (SideTab + NavigationBar + content host), DTC, LogIN, Solutions
-│   ├── Controls/                  # NavigationBar, SideTab, DTCTable, SolutionTable
-│   ├── ViewModels/                # MainWindowViewModel, DTC/Login/solutions singletons (minimal, not service-wired)
-│   ├── Commands/                  # UpdateCurrentViewModelCommand
-│   ├── Models/                    # ObservableObject (INotifyPropertyChanged)
-│   ├── state/Navigator/           # INavigator, Navigator, ViewType enum (incl. Website, View3D)
-│   ├── Properties/                # AssemblyInfo, empty Settings/Resources
-│   └── assets/                    # logo + 17 toolbar/icon PNGs (logo.ico)
-├── Client.Domain/                 # STUB · net48;net6.0 · Models, ITool + interfaces/contracts
-├── Client.API/                    # STUB · net48;net6.0 · Services/API offline stub (no network)
-├── Client.DTC/                    # STUB + profiled parser + external loader + opt-in patcher/checksums · net48;net6.0
-├── Client.Solutions/              # STUB · net48;net6.0 · Services/Tool catalog stub (Client.Solutions.Services)
-├── Client.Tests/                  # xUnit synthetic-byte tests (parser, DTC, profiles/XML loader, checksums, patcher, Solutions, API)
-├── showcase/                      # demo.html, FlowSimulator.tsx, portfolio-meta.json
-└── docs/                          # PROJECT_CONTEXT.md, context/, flows/, assets/flow-simulation.svg, PRE_PUBLISH_AUDIT.md
-```
-
-> Build artifacts (`.vs/`, `*/obj/`, `*/bin/`), `packages/`, and firmware `.bin` dumps are ignored via `.gitignore` and no longer tracked. See [`docs/PRE_PUBLISH_AUDIT.md`](docs/PRE_PUBLISH_AUDIT.md).
-
----
+- **WPF shell & navigation** — MaterialDesign dark theme (`MaterialDesignThemes 4.9.0`), `ViewModelBase : ObservableObject`, `Navigator.CurrentViewModel` change-guarded setter, `DataTemplate` view resolution, and dual exception trapping (`DispatcherUnhandledException` + `AppDomain.UnhandledException` → `HandleException`).
+- **Profile-driven ECU parsing** — `EcuBinaryParser` streams a 64 KiB prefix + SHA-256, scans printable metadata (or reads profile-declared offsets), and matches caller-supplied profiles via `VendorProfileMatcher`. `DtcTableBinaryParser` + `DtcBinaryDecoder` support `UInt16Iso15031`, `UInt16RawHex`, and `Ascii5Char` codes with fixed-count or sentinel-terminated tables, optional switch/mask tables, and `checked` bounds. No profile match falls back to the 3-row stub table (`P0001`, `C0035`, `U0100`).
+- **Hardened external XML profiles** — `ExternalVendorProfileLoader` enforces a 1 MiB default file cap, optional SHA-256 verification, cross-file duplicate-ID rejection, and structured `ProfileLoadResult` errors. `XmlVendorProfileReader` sets `DtdProcessing.Prohibit`, `XmlResolver = null`, an 8 MiB document cap, and a 1024-character entity cap, and rejects strict unknown elements/attributes. `EcuVendorProfileValidator` shares validation across loader and patcher.
+- **Fail-closed binary patching** — `BinaryDtcPatcher` caps inputs at 64 MiB by default, supports `DryRun`, `VerifyExistingChecksums`, `VerifyOriginalState`, `RequireKnownSwitchMaskValues`, and `ChecksumPolicy.RequireRegions`/`AllowUnchecksummed`. In-place overwrite is refused unless `AllowInPlaceOverwrite = true`; overwrite creates a non-clobbering `.bak` backup, and writes use a sibling temp file + atomic replace (`AtomicFileWriter`).
+- **Checksum engine** — `ChecksumCalculator` implements `Sum8/16/32`, `Xor8/16/32`, parameterized `Crc16`/`Crc32`, `Byte`/`Word` accumulation, `OnesComplement`/`TwosComplement` transforms, `ExcludeChecksumField`, and ordered chaining.
 
 ## Quick Start
 
-**Requirements:** Windows 10/11, Visual Studio 2022 (workload: *.NET desktop development*), and .NET Framework 4.8 Developer Pack. No environment variables are required.
+### Cross-platform tests (`net6.0` libraries + tests)
 
-**Visual Studio:**
-1. Clone the repository.
-2. Open `Client.sln`.
-3. Restore NuGet packages (right-click solution → **Restore NuGet Packages**); `packages.config` pins `MaterialDesignColors 2.1.4`, `MaterialDesignThemes 4.9.0`, and `Microsoft.Xaml.Behaviors.Wpf 1.1.39`.
-4. Set `Client.WPF` as the startup project and press **F5**.
+Requires the .NET 6 SDK:
 
-**Command line (Developer Command Prompt / MSBuild):**
+```bash
+dotnet test Client.Tests/Client.Tests.csproj
+```
+
+### Windows desktop build (`net48` WPF shell)
+
+Requires Windows 10/11, Visual Studio 2022 with the *.NET desktop development* workload, and the .NET Framework 4.8 Developer Pack.
+
 ```powershell
 nuget restore Client.sln
-dotnet test Client.Tests/Client.Tests.csproj
 msbuild Client.sln /p:Configuration=Debug
 .\Client.WPF\bin\Debug\Client.WPF.exe
 ```
 
-> The WPF shell targets `net48` and cannot be built on Linux/macOS. The four class libraries multi-target `net48;net6.0` and are referenced by `Client.WPF`; `Client.Tests` runs cross-platform via `dotnet test`.
->
-> **CI:** `.github/workflows/ci.yml` runs on `windows-latest` for pushes to `main` and pull requests — `nuget restore Client.sln`, `msbuild Client.sln /p:Configuration=Release` (validates the `net48;net6.0` libraries and WPF shell), and `dotnet test Client.Tests/Client.Tests.csproj`.
+Or open `Client.sln` in Visual Studio, restore NuGet packages, set `Client.WPF` as startup, and press F5. WPF pins `MaterialDesignColors 2.1.4`, `MaterialDesignThemes 4.9.0`, and `Microsoft.Xaml.Behaviors.Wpf 1.1.39` in `Client.WPF/packages.config`.
 
----
+**CI:** `.github/workflows/ci.yml` runs on `windows-latest` for pushes to `main` and pull requests — restore, `msbuild Client.sln /p:Configuration=Release /m`, then `dotnet test Client.Tests/Client.Tests.csproj`.
 
-## Visual Demos
+## Using the `Client.DTC` Engine
 
-- **`docs/assets/flow-simulation.svg`** — self-contained animated SVG (embedded above) of the real architecture: standard navigation flow, singleton cache reuse, and failure/recovery. Pure SVG/CSS/SMIL — no scripts, downloads, or build step; includes a static fallback for `prefers-reduced-motion`.
-- **`showcase/demo.html`** — zero-dependency single-file dark-mode simulator of the same architecture with interactive **Play/Pause** and step-through controls. Open directly in any browser.
-- **`showcase/FlowSimulator.tsx`** — React + TypeScript + Tailwind port of the same simulator, ready to drop into [belal-hassan.com](https://belal-hassan.com).
-- **`docs/flows/*.excalidraw`** — three Excalidraw v2 diagrams (system architecture, navigation lifecycle, exception/state flow). Open at [excalidraw.com](https://excalidraw.com) or with the VS Code Excalidraw extension; see [`docs/flows/README.md`](docs/flows/README.md).
+```csharp
+using Client.DTC.Services;
+using Client.Domain.Models;
+using Client.Domain.Models.DTC;
+using Client.Domain.Models.ECU;
 
----
+var loader = new ExternalVendorProfileLoader();
+ProfileLoadResult loaded = await loader.LoadFromFileAsync("profiles/my-ecu.xml");
+if (loaded.HasErrors)
+{
+    foreach (var error in loaded.Errors)
+    {
+        Console.Error.WriteLine(error);
+    }
+    return;
+}
 
-## Current Status
+var provider = InMemoryVendorProfileProvider.FromLoadResult(loaded);
+var parser = new EcuBinaryParser(provider);
+var dtcTool = new Tool(provider);
 
-| Layer | State | Notes |
-| --- | --- | --- |
-| `Client.WPF` shell, controls, ViewModels, navigation | **Implemented (prototype)** | `MainWindow` mounts `SideTab` + `NavigationBar` + content host with `CurrentViewModel == null` logo fallback; ViewModels remain minimal singletons (not wired to services) |
-| `Client.Domain`, `Client.API`, `Client.DTC`, `Client.Solutions` | **Offline stubs (frozen) + profiled parser + external XML loader + opt-in DTC patcher** | Multi-targeted `net48;net6.0`, referenced by `Client.WPF`; no network calls, DB, auth, or bundled OEM offsets/formulas; caller-supplied `EcuVendorProfile` contracts drive binary DTC/metadata parsing (default registry empty, stub fallback); external XML profiles are validated on load; opt-in patching recalculates profile-declared standard checksums only |
-| `Client.Tests` | **Implemented** | Synthetic-byte xUnit tests for parser, DTC, vendor profile decoding/matching/table parsing, external XML loader/validator (XXE/hash/size), standard checksum vectors, DTC patching/guards/atomic file output, Solutions, and API stubs |
-| Real HTTP backend, persistence, auth, proprietary OEM map/checksum logic | **Paused / not planned** | Intentionally out of scope — backend paused at offline stubs; parsing/patching require caller-supplied external profiles and standard parameterized checksum definitions only |
+EcuFileInfo info = await parser.ParseAsync("firmware.bin");
+DTCTable table = await dtcTool.ParseAsync(info);
 
-Detailed context pack: [`docs/PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md) · Architecture: [`docs/context/01_architecture_and_modules.md`](docs/context/01_architecture_and_modules.md) · UI audit: [`docs/context/02_ui_controls_and_gaps.md`](docs/context/02_ui_controls_and_gaps.md)
+EcuVendorProfile? profile = provider.FindById(info.MatchedProfileId);
+if (profile == null)
+{
+    return; // no matching caller-supplied profile; table falls back to the stub
+}
+
+var patcher = new BinaryDtcPatcher();
+DtcPatchResult result = await patcher.PatchFileAsync(
+    "firmware.bin",
+    "firmware.patched.bin",
+    profile,
+    new[] { new DtcEditRequest { Code = "P0300", Enabled = false } },
+    new DtcPatchOptions { DryRun = true });
+```
+
+`DryRun = true` validates edits and checksums without writing `firmware.patched.bin`; remove it (or set `false`) to write output atomically.
+
+## Repository Layout
+
+```text
+Tunning-system-WPF/
+├── Client.sln                     # 6 projects (VS 2022, Debug/Release)
+├── Client.WPF/                    # net48 WPF shell (WinExe)
+│   ├── App.xaml / App.xaml.cs     # Theme, DataTemplates, startup + exception hooks
+│   ├── Views/                     # MainWindow, DTC (full), LogIN/Solutions (placeholders)
+│   ├── Controls/                  # NavigationBar, SideTab, DTCTable (DataGrid), SolutionTable
+│   ├── ViewModels/                # DTCViewModel (wired), Login/solutions singletons
+│   ├── Commands/                  # UpdateCurrentViewModelCommand
+│   ├── state/Navigator/           # INavigator, Navigator, ViewType
+│   ├── Models/                    # ObservableObject
+│   └── assets/                    # logo + toolbar/icon PNGs
+├── Client.Domain/                 # net48;net6.0 models + service contracts
+├── Client.DTC/                    # net48;net6.0 parser + profile engine + patcher/checksums
+├── Client.Solutions/              # net48;net6.0 solutions catalog stub
+├── Client.API/                    # net48;net6.0 offline API stub
+├── Client.Tests/                  # net6.0 xUnit tests (7 files, 61 facts)
+├── .github/workflows/ci.yml       # windows-latest Release build + tests
+├── docs/                          # context pack, flows, pre-publish audit
+├── Plans/                         # implementation + documentary plans
+└── showcase/                      # portfolio-meta.json + pre-rewrite simulator assets
+```
+
+Build artifacts, `packages/`, and firmware `.bin` files are ignored via `.gitignore`.
+
+## Further Documentation
+
+- [Project Context Pack](docs/PROJECT_CONTEXT.md) — master index for engineers and AI agents.
+- [Architecture & Modules](docs/context/01_architecture_and_modules.md) — project map, symbols, runtime flows.
+- [UI Controls, DTC Viewer & Gaps](docs/context/02_ui_controls_and_gaps.md) — control/asset map and remaining placeholders.
+- [Flow Diagrams](docs/flows/README.md) — Excalidraw v2 architecture, navigation, and DTC pipeline diagrams.
+- [Pre-Publish Audit](docs/PRE_PUBLISH_AUDIT.md) — historical hygiene findings and remediation status.
+- [Portfolio Metadata](showcase/portfolio-meta.json) — portfolio description and tags. (`showcase/demo.html` and `showcase/FlowSimulator.tsx` are pre-rewrite simulator assets from `bbf46e3`.)
+
+**License:** no `LICENSE` file is currently present in this repository.
