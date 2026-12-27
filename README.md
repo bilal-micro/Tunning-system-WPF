@@ -5,18 +5,19 @@
 </p>
 
 <p align="center">
-  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/UI-.NET_Framework_4.8-0C0C34?logo=dotnet&logoColor=ECB159" alt=".NET Framework 4.8" /></a>
-  <img src="https://img.shields.io/badge/Libraries-net48%3Bnet6.0-0C0C34?logo=dotnet&logoColor=ECB159" alt="Libraries target net48 and net6.0" />
-  <img src="https://img.shields.io/badge/Tests-61_xUnit_facts-0C0C34?logo=xunit&logoColor=51CF66" alt="61 xUnit facts" />
-  <img src="https://img.shields.io/badge/UI-MaterialDesign_4.9.0-0C0C34" alt="MaterialDesignThemes 4.9.0" />
-  <img src="https://img.shields.io/badge/Runtime-Offline_First-0C0C34?logoColor=ECB159" alt="Offline first" />
-  <a href="https://github.com/bilal-micro/Tunning-system-WPF/actions/workflows/ci.yml"><img src="https://github.com/bilal-micro/Tunning-system-WPF/actions/workflows/ci.yml/badge.svg" alt="Build and test CI status" /></a>
+  <a href="https://dotnet.microsoft.com/"><img src="docs/assets/badges/dotnet-wpf.svg" alt=".NET Framework 4.8 WPF UI" /></a>
+  <img src="docs/assets/badges/targets.svg" alt="Libraries target net48 and net6.0" />
+  <img src="docs/assets/badges/tests.svg" alt="61 xUnit facts" />
+  <img src="docs/assets/badges/material-design.svg" alt="MaterialDesignThemes 4.9.0" />
+  <img src="docs/assets/badges/offline-first.svg" alt="Offline-first runtime" />
+  <a href=".github/workflows/ci.yml"><img src="docs/assets/badges/ci.svg" alt="CI workflow on windows-latest" /></a>
 </p>
 
 <p align="center">
   <a href="#overview">Overview</a> ·
   <a href="#ui-preview-and-navigation-readiness">UI Preview</a> ·
-  <a href="#solution-architecture">Architecture</a> ·
+  <a href="#architecture--project-structure">Architecture</a> ·
+  <a href="#tuning-solutions-clientsolutions">Solutions</a> ·
   <a href="#dtc-parse-and-fail-closed-patch-pipeline">DTC Engine</a> ·
   <a href="#technical-capability-matrices">Engine Specs</a> ·
   <a href="#quick-start">Quick Start</a> ·
@@ -30,6 +31,14 @@
 ## Overview
 
 A layered, offline-first Windows desktop prototype for automotive ECU calibration workflows: a MaterialDesign WPF shell with a working **DTC Viewer** backed by a profile-driven binary parsing, XML profile loading, patching, and checksum engine.
+
+### Problem → Project Solution
+
+| Challenge in ECU calibration tooling | How this repository addresses it |
+| --- | --- |
+| Binary inspection, DTC diagnostics, tuning solutions, and account/API access commonly sit in one WPF code-behind project, coupling the UI to parser and backend details. | Split into **6 projects**: `Client.WPF` shell (MVVM) plus `Client.Domain`, `Client.DTC`, `Client.Solutions`, `Client.API`, and `Client.Tests`; the shell consumes contracts only. |
+| Shipping OEM offsets, firmware, or proprietary checksum formulas creates licensing and safety risk. | **Zero OEM data bundled**: parsing is driven by caller-supplied XML vendor profiles and checksums use parameterized standard `Sum`/`Xor`/`CRC` algorithms. |
+| Writing a byte offset in the wrong place can corrupt an ECU binary. | **Fail-closed patching**: `BinaryDtcPatcher` verifies SHA-256, original state, and existing checksums, supports `DryRun`, and writes atomically with a `.bak` backup. |
 
 | Surface | What is implemented today |
 | --- | --- |
@@ -48,21 +57,21 @@ A layered, offline-first Windows desktop prototype for automotive ECU calibratio
 
 `ViewType` has **9 enum values**. Three map to singleton ViewModels (only `DTC` has a working UI); the other six reset the content host to `null`, which shows the centered logo fallback in `MainWindow.xaml`.
 
-| `ViewType` | Toolbar button | Target ViewModel | View / behavior | Status |
-| --- | --- | --- | --- | --- |
-| `DTC` | **DTC** | `DTCViewModel.GetInstance()` | `Views/DTC.xaml` + `DTCTable` | **Working** — full DTC Viewer |
-| `Solution` | **Solutions** | `solutionsViewModel.GetInstance()` | `Views/Solutions.xaml` (empty `Grid`) | **Placeholder** — ViewModel singleton has no members |
-| `Login` | *(none)* | `LoginViewModel.GetInstance()` | `Views/LogIN.xaml` (empty `Grid`) | **Placeholder** — not reachable from toolbar |
-| `New` | **New** | `null` | Logo fallback | **Placeholder** |
-| `HEXView` | **Hex View** | `null` | Logo fallback | **Placeholder** |
-| `Plot` | **2D View** | `null` | Logo fallback | **Placeholder** |
-| `Map` | *(none)* | `null` | Logo fallback | **Not wired to toolbar** |
-| `Website` | **Website** | `null` | Logo fallback | **Placeholder** |
-| `View3D` | **3D View** | `null` | Logo fallback | **Placeholder** |
+| `ViewType` | Icon | Toolbar button | Target ViewModel | View / behavior | Status |
+| --- | --- | --- | --- | --- | --- |
+| `DTC` | <img src="Client.WPF/assets/dtc.png" alt="DTC icon" width="20" height="20" /> | **DTC** | `DTCViewModel.GetInstance()` | `Views/DTC.xaml` + `DTCTable` | **Working** — full DTC Viewer |
+| `Solution` | <img src="Client.WPF/assets/setting.png" alt="Solutions icon" width="20" height="20" /> | **Solutions** | `solutionsViewModel.GetInstance()` | `Views/Solutions.xaml` (empty `Grid`) | **Placeholder** — ViewModel singleton has no members |
+| `Login` | — | *(none)* | `LoginViewModel.GetInstance()` | `Views/LogIN.xaml` (empty `Grid`) | **Placeholder** — not reachable from toolbar |
+| `New` | <img src="Client.WPF/assets/new.png" alt="New icon" width="20" height="20" /> | **New** | `null` | Logo fallback | **Placeholder** |
+| `HEXView` | <img src="Client.WPF/assets/hex-view.png" alt="Hex View icon" width="20" height="20" /> | **Hex View** | `null` | Logo fallback | **Placeholder** |
+| `Plot` | <img src="Client.WPF/assets/map-view.png" alt="2D View icon" width="20" height="20" /> | **2D View** | `null` | Logo fallback | **Placeholder** |
+| `Map` | — | *(none)* | `null` | Logo fallback | **Not wired to toolbar** |
+| `Website` | <img src="Client.WPF/assets/website.png" alt="Website icon" width="20" height="20" /> | **Website** | `null` | Logo fallback | **Placeholder** |
+| `View3D` | <img src="Client.WPF/assets/3d-view.png" alt="3D View icon" width="20" height="20" /> | **3D View** | `null` | Logo fallback | **Placeholder** |
 
 `NavigationBar` renders **7 buttons** in a horizontal `ScrollViewer`: `New`, `Hex View`, `DTC`, `Solutions`, `2D View`, `Website`, `3D View`. `SideTab` still displays static sample values (`Hardware : 125545454554`, `Software : 125545454554`, `MAP PACK PLS`, `ORIGINAUN`) with no bindings.
 
-## Solution Architecture
+## Architecture & Project Structure
 
 <p align="center">
   <img src="docs/assets/architecture-overview.svg" alt="Layered architecture of the six-project solution: Client.WPF, four multi-target libraries, Client.Tests with 61 xUnit facts, and GitHub Actions CI" width="1200" />
@@ -73,7 +82,7 @@ A layered, offline-first Windows desktop prototype for automotive ECU calibratio
 | `Client.WPF` | `net48` (`WinExe`) | `App.OnStartup`, `MainWindow`, `Navigator`, `DTCViewModel`, `SideTab` | Working shell + DTC Viewer; other views placeholder |
 | `Client.Domain` | `net48;net6.0` | `EcuFileInfo`, `DTCTable`, `EcuVendorProfile`, `EcuChecksumRegion`, `DtcPatchOptions`, `IEcuFileParser`, `IDtcService`, `IEcuVendorProfileLoader`, `IDtcBinaryPatcher`, `IChecksumCalculator` | Implemented contracts/models |
 | `Client.DTC` | `net48;net6.0` | `EcuBinaryParser`, `Tool`, `ExternalVendorProfileLoader`, `XmlVendorProfileReader`, `EcuVendorProfileValidator`, `VendorProfileMatcher`, `DtcTableBinaryParser`, `DtcBinaryDecoder`, `BinaryDtcPatcher`, `ChecksumCalculator`, `AtomicFileWriter` | Implemented + tested (UI uses `Tool` + `EcuBinaryParser`) |
-| `Client.Solutions` | `net48;net6.0` | `Client.Solutions.Services.Tool` | Deterministic 5-item catalog stub, tested |
+| `Client.Solutions` | `net48;net6.0` | `Client.Solutions.Services.Tool` | Deterministic 5-item catalog (`STAGE1`, `STAGE2`, `REVLIMIT`, `SPEEDLIMIT`, `IDLE`), tested |
 | `Client.API` | `net48;net6.0` | `Client.API.Services.API` | Offline `IApiClient` stub, tested |
 | `Client.Tests` | `net6.0` | 7 xUnit test classes / 61 `[Fact]` methods | Suite runs locally or in CI |
 
@@ -106,6 +115,58 @@ The 15-second loop walks through the navigation kernel, the DTC Viewer load path
 - **Startup:** `App.OnStartup` creates and shows `MainWindow`, then subscribes `AppDomain.CurrentDomain.UnhandledException` and `DispatcherUnhandledException`. `HandleException` shows a modal `MessageBox`; the dispatcher handler sets `e.Handled = true`.
 - **Navigation:** `Navigator.CurrentViewModel` uses a `ReferenceEquals` guard before raising `PropertyChanged`; `UpadteCurrentViewModelCommand` is a single cached command instance created in the `Navigator` constructor.
 - **DTC load in the UI:** `DTCViewModel.LoadFileCommand` picks a `*.bin` file, calls `EcuBinaryParser.ParseAsync(path)` to populate profile metadata, then calls `Tool.ParseAsync(info)` to build the table. `PreviewStubCommand` uses `Tool.BuildStubTable`.
+
+## Tuning Solutions (`Client.Solutions`)
+
+`Client.Solutions.Services.Tool` implements `ITool` and `ISolutionService` and exposes a deterministic, read-only **5-item catalog** of tuning solution descriptors. It is the only production source of solution metadata today; the desktop Solutions view is not wired yet.
+
+| ID | Code | Display Name | Category | Description | Current Behavior |
+| --- | --- | --- | --- | --- | --- |
+| `1` | `STAGE1` | Stage 1 Tune | Performance | Baseline performance calibration descriptor. | Descriptor only (`Enabled` / `Supported = true`) |
+| `2` | `STAGE2` | Stage 2 Tune | Performance | Hardware-matched performance calibration descriptor. | Descriptor only (`Enabled` / `Supported = true`) |
+| `3` | `REVLIMIT` | Rev Limiter | Protection | Engine speed limit descriptor. | Descriptor only (`Enabled` / `Supported = true`) |
+| `4` | `SPEEDLIMIT` | Speed Limiter | Protection | Vehicle speed limit descriptor. | Descriptor only (`Enabled` / `Supported = true`) |
+| `5` | `IDLE` | Idle Adjustment | Comfort | Idle speed descriptor. | Descriptor only (`Enabled` / `Supported = true`) |
+
+### `ISolutionService` Contract and Fail-Safe Execution
+
+| Member | Behavior |
+| --- | --- |
+| `GetCatalog()` | Returns a read-only `IReadOnlyList<Solution>` with the 5 descriptors above. |
+| `FindByCode(code)` | Trims input and compares with `StringComparison.OrdinalIgnoreCase`; returns `null` for blank or unknown codes. |
+| `PreviewApply(code)` | Returns `Monitor` with `Status = "Ready"`, `ProgressPercent = 100`, `Level = Info` for supported codes; unknown codes return `Failed` / `0%` / `Error` (*"Unknown solution code."*). Never mutates a binary. |
+| `Apply(code, fileInfo)` | Rejects `null` `EcuFileInfo` (*"ECU file metadata is required."*) and unknown codes (`Failed` / `Error`); otherwise returns `Stub` / `100%` / `Info` with *"Stub apply complete; no ECU binary was modified."* |
+
+`Solution` (`Client.Domain.Models.Solution`) carries `Id`, `Code`, `DisplayName`, `Category`, `Description`, `Enabled`, and `Supported`. `Monitor` (`Client.Domain.Models.Monitor`) carries `Operation`, `Status`, `ProgressPercent`, `Message`, `Level` (`Info` / `Warning` / `Error`), and `TimestampUtc`.
+
+### How It Connects to the Desktop App
+
+- **Today:** `Client.Tests/SolutionsAndApiTests.cs` covers the catalog and fail-safe behavior (4 of its 8 `[Fact]` methods exercise `Client.Solutions`, the other 4 cover `Client.API`). `Client.WPF/Views/Solutions.xaml` and `Client.WPF/Controls/SolutionTable.xaml` are empty `Grid` containers, `solutionsViewModel` is an unwired singleton with no members, and `Client.API.Services.API.GetSolutionsAsync` returns an empty list after honoring cancellation.
+- **Target flow:** `EcuFileInfo` (from `EcuBinaryParser`) + a selected `Solution` → `ISolutionService.PreviewApply` / `Apply` → `Monitor` progress and status in the Solutions view → a future real patch backend alongside `BinaryDtcPatcher` and the checksum engine.
+
+<details>
+<summary><strong>C# usage — read the catalog, preview, and stub-apply a solution</strong></summary>
+
+```csharp
+using Client.Domain.Models;
+using Client.Domain.Services;
+using Client.Solutions.Services;
+
+ISolutionService solutions = new Tool();
+
+IReadOnlyList<Solution> catalog = solutions.GetCatalog();       // 5 descriptors
+Solution? stage1 = solutions.FindByCode("stage1");              // case-insensitive
+
+Monitor preview = solutions.PreviewApply("STAGE1");
+// Status = "Ready", ProgressPercent = 100, Level = Info
+
+var info = new EcuFileInfo { FileName = "firmware.bin" };
+Monitor applied = solutions.Apply("STAGE1", info);
+// Status = "Stub", ProgressPercent = 100,
+// Message = "Stub apply complete; no ECU binary was modified."
+```
+
+</details>
 
 ## Technical Capability Matrices
 
@@ -337,7 +398,7 @@ Tunning-system-WPF/
 ├── Client.Tests/                  # net6.0 xUnit tests (7 files, 61 facts)
 ├── .github/workflows/ci.yml       # windows-latest Release build + tests
 ├── docs/
-│   ├── assets/                    # hero-banner, architecture-overview, dtc-pipeline, app-shell-mockup, flow-simulation SVGs
+│   ├── assets/                    # hero-banner, architecture-overview, dtc-pipeline, app-shell-mockup, flow-simulation SVGs + badges/
 │   ├── context/                   # architecture and UI control/gap deep dives
 │   ├── flows/                     # Excalidraw v2 diagrams
 │   ├── PROJECT_CONTEXT.md

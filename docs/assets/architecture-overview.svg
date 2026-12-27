@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="archTitle archDesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="archTitle archDesc" font-family='ui-sans-serif, system-ui, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'>
   <title id="archTitle">File Express Solution Architecture</title>
   <desc id="archDesc">Layered architecture of the six-project solution: Client.WPF on net48 presenting the shell and DTC viewer, four multi-target net48 and net6.0 libraries, Client.Tests with sixty-one xUnit facts across seven files, and a windows-latest GitHub Actions CI workflow.</desc>
 
@@ -29,7 +29,7 @@
 
   <!-- Header -->
   <text x="40" y="44" fill="#F3F4F6" font-size="26" font-weight="800">Solution Architecture</text>
-  <text x="40" y="68" fill="#AEB5BC" font-size="12.8">6 projects in Client.sln · Client.WPF (net48) references four net48;net6.0 libraries · main @ 3ba3d59</text>
+  <text x="40" y="68" fill="#AEB5BC" font-size="12.8">6 projects in Client.sln · Client.WPF (net48) references four net48;net6.0 libraries · main</text>
 
   <!-- Legend -->
   <g font-size="10.5" fill="#AEB5BC">
@@ -104,7 +104,7 @@
     <text x="626" y="312" fill="#F3F4F6" font-size="14" font-weight="700">Client.Solutions</text>
     <text x="626" y="330" class="mono" fill="#ECB159" font-size="10.5">net48;net6.0</text>
     <text x="626" y="348" fill="#AEB5BC" font-size="10.2">Services/Tool.cs · catalog stub</text>
-    <text x="626" y="363" fill="#AEB5BC" font-size="10.2">STAGE1 · STAGE2 · REVLIMIT · IDLE</text>
+    <text x="626" y="363" fill="#AEB5BC" font-size="9.2">STAGE1 · STAGE2 · REVLIMIT · SPEEDLIMIT · IDLE</text>
   </g>
   <g>
     <rect x="885" y="288" width="255" height="84" rx="12" fill="#242627" stroke="#3F4448" stroke-width="1.5"/>
@@ -163,5 +163,5 @@
   <text x="756" y="484" fill="#AEB5BC" font-size="10.1">windows-latest · nuget restore · msbuild Release</text>
   <text x="756" y="499" class="mono" fill="#AEB5BC" font-size="9.7">dotnet test Client.Tests --configuration Release</text>
 
-  <text x="40" y="533" fill="#AEB5BC" font-size="10">Verified against main @ 3ba3d59 · dashed boxes mark placeholder surfaces · test bar chart values match [Fact] counts in Client.Tests</text>
+  <text x="40" y="533" fill="#AEB5BC" font-size="10">Verified against main · dashed boxes mark placeholder surfaces · test bar chart values match [Fact] counts in Client.Tests</text>
 </svg>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="heroTitle heroDesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="heroTitle heroDesc" font-family='ui-sans-serif, system-ui, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'>
   <title id="heroTitle">File Express — Tunning-system-WPF</title>
   <desc id="heroDesc">Branded hero banner for the offline-first Windows ECU calibration prototype: six projects, net48 and net6.0 targets, sixty-one xUnit tests, fail-closed binary patching, and an ECU telemetry card showing P0001, C0035, and U0100 stub codes.</desc>
 

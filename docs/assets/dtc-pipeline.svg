@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="pipeTitle pipeDesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="pipeTitle pipeDesc" font-family='ui-sans-serif, system-ui, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'>
   <title id="pipeTitle">DTC Parse and Fail-Closed Patch Pipeline</title>
   <desc id="pipeDesc">Two-lane diagram of the Client.DTC engine. Lane A shows profile-driven XML loading, XXE-safe parsing, binary scanning, table decoding, and DTC table rendering with a three-row stub fallback. Lane B shows fail-closed patching with SHA-256 and original-state verification, edit resolution, ordered checksum recalculation, dry-run preview, and atomic writes with backup.</desc>
 

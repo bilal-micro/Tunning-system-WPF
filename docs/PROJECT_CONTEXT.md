@@ -45,7 +45,7 @@ Client.Solutions/            # Services/Tool.cs (catalog stub, namespace Client.
 Client.API/                  # Services/API.cs (offline IApiClient stub)
 Client.Tests/                # 7 test files + VendorProfileTestData helper
 .github/workflows/ci.yml     # Restore, Release build, tests
-docs/                        # PROJECT_CONTEXT, context/, flows/, PRE_PUBLISH_AUDIT, assets/*.svg (hero, architecture, pipeline, app-shell, flow-simulation)
+docs/                        # PROJECT_CONTEXT, context/, flows/, PRE_PUBLISH_AUDIT, assets/*.svg (hero, architecture, pipeline, app-shell, flow-simulation) + assets/badges/*.svg
 Plans/                       # Logic, UI, Documentary plans
 showcase/                    # portfolio-meta.json + pre-rewrite demo.html/FlowSimulator.tsx
 ```

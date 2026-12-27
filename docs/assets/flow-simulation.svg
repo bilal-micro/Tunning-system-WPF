@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="simTitle simDesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="simTitle simDesc" font-family='ui-sans-serif, system-ui, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif'>
   <title id="simTitle">File Express — Runtime Flow Simulation</title>
   <desc id="simDesc">A looping animated overview of the post-rewrite Tunning-system-WPF runtime: MVVM navigation through switcher, singleton view models, and null logo fallback; the DTCViewModel load path through EcuBinaryParser, Tool, and DtcTableBinaryParser; and the fail-closed BinaryDtcPatcher checksum pipeline across the six-project solution.</desc>
 
@@ -55,7 +55,7 @@
   <text x="92" y="65" fill="#AEB5BC" font-size="11.4">15s loop · MVVM navigation + DTC viewer + fail-closed patch engine · zero scripts · 6 projects</text>
 
   <rect x="1014" y="16" width="150" height="22" rx="11" fill="#242627" stroke="#3F4448"/>
-  <text x="1089" y="31" text-anchor="middle" class="mono" fill="#ECB159" font-size="10" font-weight="600">MAIN @ 3ba3d59</text>
+  <text x="1089" y="31" text-anchor="middle" class="mono" fill="#ECB159" font-size="10" font-weight="600">MAIN</text>
 
   <!-- Phase chips -->
   <g font-size="9.4" font-weight="600">
@@ -298,5 +298,5 @@
   <text x="698" y="665" fill="#FFD066" font-size="9.7">Reset to null: New · HEXView · Plot · Map · Website · View3D</text>
   <text x="698" y="684" fill="#AEB5BC" font-size="9.7">Toolbar has 7 buttons: New, Hex View, DTC, Solutions, 2D View, Website, 3D View</text>
 
-  <text x="40" y="716" fill="#AEB5BC" font-size="9.6">Animated loop · CSS/SMIL only, no scripts · prefers-reduced-motion supported · verified against main @ 3ba3d59</text>
+  <text x="40" y="716" fill="#AEB5BC" font-size="9.6">Animated loop · CSS/SMIL only, no scripts · prefers-reduced-motion supported · verified against main</text>
 </svg>
