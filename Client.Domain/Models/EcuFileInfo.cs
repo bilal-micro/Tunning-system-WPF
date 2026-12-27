@@ -19,6 +19,12 @@ namespace Client.Domain.Models
 
         public string SoftwareId { get; set; } = string.Empty;
 
+        public string Vendor { get; set; } = string.Empty;
+
+        public string Family { get; set; } = string.Empty;
+
+        public string MatchedProfileId { get; set; } = string.Empty;
+
         public DateTimeOffset ParsedAtUtc { get; set; } = DateTimeOffset.UtcNow;
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Client.Domain.Models;
@@ -10,16 +10,30 @@ using Client.Domain.Services;
 namespace Client.DTC.Services
 {
     /// <summary>
-    /// Deterministic in-memory DTC service. Validates real DTC code shapes and returns
-    /// stub table entries without fabricating vendor-specific offsets.
+    /// Deterministic DTC service. Parses profile-defined binary DTC tables when a caller-supplied
+    /// vendor profile matches and otherwise falls back to the validated stub table.
     /// </summary>
     public class Tool : ITool, IDtcService
     {
-        private static readonly Regex CodePattern = new Regex(
-            "^[PCBU][0-3][0-9A-F]{3}$",
-            RegexOptions.CultureInvariant);
+        private const int FileBufferSize = 81920;
+        private const string DescriptionPrefix = "Diagnostic trouble code ";
 
         private static readonly string[] StubCodes = { "P0001", "C0035", "U0100" };
+
+        private readonly IEcuVendorProfileProvider _profileProvider;
+        private readonly VendorProfileMatcher _matcher;
+        private readonly IDtcTableParser _tableParser;
+
+        public Tool() : this(null, null)
+        {
+        }
+
+        public Tool(IEcuVendorProfileProvider? profileProvider, IDtcTableParser? tableParser)
+        {
+            _profileProvider = profileProvider ?? new InMemoryVendorProfileProvider();
+            _matcher = new VendorProfileMatcher();
+            _tableParser = tableParser ?? new DtcTableBinaryParser();
+        }
 
         public string Name => "DTC Tool";
 
@@ -32,7 +46,7 @@ namespace Client.DTC.Services
             }
 
             var candidate = rawCode.Trim().ToUpperInvariant();
-            if (!CodePattern.IsMatch(candidate))
+            if (!DtcBinaryDecoder.IsValidCodeShape(candidate))
             {
                 return false;
             }
@@ -40,7 +54,7 @@ namespace Client.DTC.Services
             normalized = new DTCName
             {
                 Code = candidate,
-                Description = "Diagnostic trouble code " + candidate,
+                Description = DescriptionPrefix + candidate,
                 Severity = "Unknown"
             };
             return true;
@@ -105,8 +119,78 @@ namespace Client.DTC.Services
                 throw new ArgumentNullException(nameof(fileInfo));
             }
 
+            return ParseFileAsync(fileInfo, cancellationToken);
+        }
+
+        public async Task<DTCTable> ParseAsync(
+            Stream stream,
+            EcuFileInfo fileInfo,
+            string? profileId = null,
+            CancellationToken cancellationToken = default)
+        {
+            if (stream == null)
+            {
+                throw new ArgumentNullException(nameof(stream));
+            }
+
+            if (fileInfo == null)
+            {
+                throw new ArgumentNullException(nameof(fileInfo));
+            }
+
+            if (!stream.CanRead)
+            {
+                throw new ArgumentException("Stream must be readable.", nameof(stream));
+            }
+
             cancellationToken.ThrowIfCancellationRequested();
-            return Task.FromResult(BuildStubTable(fileInfo));
+
+            var match = await _matcher.MatchAsync(stream, _profileProvider, profileId, cancellationToken)
+                .ConfigureAwait(false);
+            if (match == null || match.Profile == null)
+            {
+                return BuildStubTable(fileInfo);
+            }
+
+            if (match.Profile.DtcTable == null)
+            {
+                return new DTCTable(fileInfo, new List<DTCItem>());
+            }
+
+            return await _tableParser.ParseAsync(stream, fileInfo, match.Profile, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        private async Task<DTCTable> ParseFileAsync(EcuFileInfo fileInfo, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (string.IsNullOrWhiteSpace(fileInfo.FilePath) || !File.Exists(fileInfo.FilePath))
+            {
+                return BuildStubTable(fileInfo);
+            }
+
+            try
+            {
+                using (var stream = new FileStream(
+                    fileInfo.FilePath,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.Read,
+                    FileBufferSize,
+                    useAsync: true))
+                {
+                    return await ParseAsync(stream, fileInfo, null, cancellationToken).ConfigureAwait(false);
+                }
+            }
+            catch (IOException)
+            {
+                return BuildStubTable(fileInfo);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return BuildStubTable(fileInfo);
+            }
         }
     }
 }

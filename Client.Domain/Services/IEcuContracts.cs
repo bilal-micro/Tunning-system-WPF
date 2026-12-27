@@ -7,7 +7,7 @@ using Client.Domain.Models.DTC;
 
 namespace Client.Domain.Services
 {
-    /// <summary>Reads ECU binary files into metadata without assuming vendor-specific offsets.</summary>
+    /// <summary>Reads ECU binary files into metadata, using caller-supplied vendor profiles when available.</summary>
     public interface IEcuFileParser
     {
         Task<EcuFileInfo> ParseAsync(string filePath, CancellationToken cancellationToken = default);
@@ -25,6 +25,12 @@ namespace Client.Domain.Services
         DTCTable SetEnabled(DTCTable table, string code, bool enabled);
 
         Task<DTCTable> ParseAsync(EcuFileInfo fileInfo, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Parses a binary stream using a matched vendor profile. When no profile matches,
+        /// implementations fall back to <see cref="BuildStubTable"/>.
+        /// </summary>
+        Task<DTCTable> ParseAsync(Stream stream, EcuFileInfo fileInfo, string? profileId = null, CancellationToken cancellationToken = default);
     }
 
     /// <summary>Provides tuning solution descriptors and apply previews.</summary>
